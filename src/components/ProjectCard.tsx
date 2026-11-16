@@ -79,7 +79,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
                 {newName.length}/{MAX_PROJECT_NAME_LENGTH}
               </div>
               {error && (
-                <p className="text-red-500 text-sm mt-1">{error}</p>
+                <p className="text-red-600 text-sm mt-1">{error}</p>
               )}
             </div>
             <div className="flex justify-end gap-2 mt-2">

@@ -161,7 +161,7 @@ export function TrainingSection({ project, onTrainingComplete }: TrainingSection
               className={`w-full border-2 border-primary text-primary px-6 py-3 rounded-lg transition-colors ${
                 canTrain 
                   ? 'hover:bg-primary/10' 
-                  : 'opacity-50 cursor-not-allowed border-gray-300 text-gray-400'
+                  : 'opacity-50 cursor-not-allowed border-gray-300 text-gray-500'
               }`}
             >
               {t('training.retrainModel')}

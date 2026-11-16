@@ -365,19 +365,19 @@ export function PreviewSection({ project, onGoBackToData }: PreviewSectionProps)
               </div>
             ) : (
               <div className="bg-gray-50 rounded-lg p-6 border-2 border-dashed border-gray-200">
-                <h3 className="font-semibold mb-4 text-gray-400">{t('preview.predictionResults')}</h3>
+                <h3 className="font-semibold mb-4 text-gray-500">{t('preview.predictionResults')}</h3>
                 <div className="space-y-4">
                   <div>
-                    <p className="text-gray-400 mb-1">{t('preview.group')}</p>
+                    <p className="text-gray-500 mb-1">{t('preview.group')}</p>
                     <div className="h-7 bg-gray-100 rounded w-32"></div>
                   </div>
                   <div>
-                    <p className="text-gray-400 mb-1">{t('preview.confidence')}</p>
+                    <p className="text-gray-500 mb-1">{t('preview.confidence')}</p>
                     <div className="h-7 bg-gray-100 rounded w-24"></div>
                     <div className="mt-2 h-2 bg-gray-100 rounded"></div>
                   </div>
                 </div>
-                <p className="text-sm text-gray-400 mt-4 text-center">
+                <p className="text-sm text-gray-500 mt-4 text-center">
                   {t('preview.uploadToSee')}
                 </p>
               </div>

@@ -574,7 +574,7 @@ export function Challenge() {
                           className={`w-full border-2 border-primary text-primary px-6 py-3 rounded-lg transition-colors ${
                             selectedClass1.length > 0 && selectedClass2.length > 0
                               ? 'hover:bg-primary/10' 
-                              : 'opacity-50 cursor-not-allowed border-gray-300 text-gray-400'
+                              : 'opacity-50 cursor-not-allowed border-gray-300 text-gray-500'
                           }`}
                         >
                           {t('challenge.retrainModel')}

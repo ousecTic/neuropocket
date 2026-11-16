@@ -268,7 +268,7 @@ export function ProjectDetail() {
                   {newClassName.length}/{MAX_CLASS_NAME_LENGTH}
                 </div>
                 {classError && (
-                  <p className="text-red-500 text-sm mt-1">{classError}</p>
+                  <p className="text-red-600 text-sm mt-1">{classError}</p>
                 )}
               </div>
               <div className="flex justify-end gap-2">

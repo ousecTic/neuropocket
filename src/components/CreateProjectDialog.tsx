@@ -93,7 +93,7 @@ export function CreateProjectDialog({ variant = 'default', onClose }: CreateProj
             </div>
           </div>
           {error && (
-            <p className="text-red-500 text-sm mb-4">{error}</p>
+            <p className="text-red-600 text-sm mb-4">{error}</p>
           )}
           <div className="flex justify-end gap-2">
             <button

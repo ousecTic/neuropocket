@@ -197,7 +197,7 @@ export function LibraryPicker(props: LibraryPickerProps) {
         {!openClass && (
           <div className="flex-shrink-0 px-4 pt-4">
             <div className="relative">
-              <Search size={18} className="absolute top-1/2 -translate-y-1/2 start-3 text-gray-400 pointer-events-none" />
+              <Search size={18} className="absolute top-1/2 -translate-y-1/2 start-3 text-gray-500 pointer-events-none" />
               <input
                 type="search"
                 value={query}

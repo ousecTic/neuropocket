@@ -74,7 +74,7 @@ export function ClassCard({ projectId, classData }: ClassCardProps) {
                 {newName.length}/{MAX_CLASS_NAME_LENGTH}
               </div>
               {renameError && (
-                <p className="text-red-500 text-sm mt-1">{renameError}</p>
+                <p className="text-red-600 text-sm mt-1">{renameError}</p>
               )}
             </div>
             <div className="flex justify-end gap-2 mt-2">
