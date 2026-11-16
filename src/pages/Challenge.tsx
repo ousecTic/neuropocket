@@ -308,7 +308,7 @@ export function Challenge() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="relative">
-            <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-primary mx-auto"></div>
+            <div className="motion-safe:animate-spin rounded-full h-16 w-16 border-b-4 border-primary mx-auto"></div>
             <Network className="w-8 h-8 text-primary absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
           </div>
           <p className="mt-6 text-xl font-medium text-gray-700">{t('challenge.loadingTitle')}</p>
@@ -493,7 +493,7 @@ export function Challenge() {
                 {!mobilenet ? (
                   <div className="bg-white rounded-lg shadow-sm p-8">
                     <div className="max-w-md mx-auto text-center">
-                      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+                      <div className="motion-safe:animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
                       <p className="text-gray-600">{t('challenge.loading')}</p>
                     </div>
                   </div>

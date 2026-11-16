@@ -8,14 +8,14 @@
   font-weight: 400;
   
   /* Main brand colors - matching learnaianywhere */
-  --primary-color: #258EC2;
-  --primary-dark: #1c6e99;
+  --primary-color: #1D74A3; /* 5.15:1 with white, for readable buttons and links */
+  --primary-dark: #185F85;
   --primary-light: #3ba3da;
   
   /* Text colors */
   --text-color: #000000;
   --text-color-light: #FFFFFF;
-  --subtext-color: #71717A;
+  --subtext-color: #63636B; /* readable on the light grey backgrounds too */
   
   /* Background colors */
   --bg-color: #F9FAFB;

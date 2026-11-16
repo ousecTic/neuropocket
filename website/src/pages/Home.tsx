@@ -92,7 +92,7 @@ export function Home() {
           <p className="mb-12 text-lg mx-auto" style={{ color: 'var(--subtext-color)', maxWidth: '640px' }}>
             NeuroPocket now speaks 10 languages, with right-to-left support for Arabic, Farsi, Pashto and Urdu. Pick your language right inside the app — your choice is remembered, and it all works offline.
             {' '}Farsi and Pashto translations by{' '}
-            <a href="#translation-partners" className="hover:underline" style={{ color: 'var(--primary-color)', textDecoration: 'none' }}>
+            <a href="#translation-partners" className="underline hover:no-underline" style={{ color: 'var(--primary-color)' }}>
               Darakht-e Danesh Academi
             </a>
             .

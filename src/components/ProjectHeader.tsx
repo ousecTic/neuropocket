@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left';
 import Plus from 'lucide-react/dist/esm/icons/plus';
 import MoreVertical from 'lucide-react/dist/esm/icons/more-vertical';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import logo from '../assets/neuropocket-logo.png';
@@ -26,6 +26,11 @@ export function ProjectHeader({ title, backTo, backToExternal, action, secondary
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const { t } = useTranslation();
   const hasMultipleActions = action && secondaryAction;
+
+  // The tab title is the first thing a screen reader says on a new page.
+  useEffect(() => {
+    document.title = title && title !== 'NeuroPocket' ? `${title} · NeuroPocket` : 'NeuroPocket';
+  }, [title]);
 
   const handleActionClick = (callback: () => void) => {
     setShowMobileMenu(false);

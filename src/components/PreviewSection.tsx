@@ -341,7 +341,7 @@ export function PreviewSection({ project, onGoBackToData }: PreviewSectionProps)
           <div className="flex flex-col justify-center">
             {isProcessing ? (
               <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+                <div className="motion-safe:animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
                 <p className="text-gray-600">{t('preview.processing')}</p>
               </div>
             ) : prediction ? (

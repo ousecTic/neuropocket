@@ -144,7 +144,7 @@ export function TrainingStatusBanner({ projectId, classes, currentTab, onGoToDat
         <div className="bg-primary/10 rounded-lg p-5 mb-6 shadow-sm">
           <div className="flex items-start gap-4">
             <div className="bg-primary/20 w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0">
-              <Loader2 className="w-6 h-6 text-primary animate-spin" />
+              <Loader2 className="w-6 h-6 text-primary motion-safe:animate-spin" />
             </div>
             <div className="flex-1">
               <h4 className="font-semibold text-primary-dark mb-1">{t('statusBanner.trainingTitle')}</h4>

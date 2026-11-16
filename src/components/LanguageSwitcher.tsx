@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import Globe from 'lucide-react/dist/esm/icons/globe';
 import Check from 'lucide-react/dist/esm/icons/check';
@@ -57,6 +57,9 @@ export function LanguageSwitcher() {
 
     document.addEventListener('mousedown', handleClickOutside);
     window.addEventListener('scroll', handleScroll, true);
+    // Keyboard: the menu sits at the end of the page, so move focus into it.
+    const chosen = menuRef.current?.querySelector<HTMLButtonElement>('[aria-current="true"]');
+    (chosen ?? menuRef.current?.querySelector<HTMLButtonElement>('button'))?.focus();
     window.addEventListener('resize', handleReposition);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
@@ -65,9 +68,30 @@ export function LanguageSwitcher() {
     };
   }, [isOpen]);
 
+  const closeMenu = () => {
+    setIsOpen(false);
+    buttonRef.current?.focus();
+  };
+
   const handleSelect = (code: string) => {
     i18n.changeLanguage(code);
-    setIsOpen(false);
+    closeMenu();
+  };
+
+  // Up and down arrows move through the languages; Esc or Tab closes the menu.
+  const handleMenuKey = (event: KeyboardEvent) => {
+    const items = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>('button') ?? []);
+    const i = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (event.key === 'Escape' || event.key === 'Tab') {
+      event.preventDefault();
+      closeMenu();
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      items[(i + 1) % items.length]?.focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      items[(i - 1 + items.length) % items.length]?.focus();
+    }
   };
 
   return (
@@ -78,10 +102,9 @@ export function LanguageSwitcher() {
         onClick={() => (isOpen ? setIsOpen(false) : openMenu())}
         className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors"
         aria-label={t('languageSwitcher.label')}
-        aria-haspopup="listbox"
         aria-expanded={isOpen}
       >
-        <Globe size={18} className="flex-shrink-0" />
+        <Globe size={18} className="flex-shrink-0" aria-hidden="true" />
         <span className="text-sm font-medium hidden sm:inline">{current.label}</span>
       </button>
 
@@ -89,7 +112,8 @@ export function LanguageSwitcher() {
         createPortal(
           <ul
             ref={menuRef}
-            role="listbox"
+            aria-label={t('languageSwitcher.label')}
+            onKeyDown={handleMenuKey}
             style={{ position: 'fixed', top: menuPos.top, left: menuPos.left }}
             className="w-44 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-[60] max-h-80 overflow-y-auto"
           >
@@ -97,15 +121,15 @@ export function LanguageSwitcher() {
               <li key={lang.code}>
                 <button
                   type="button"
-                  role="option"
-                  aria-selected={lang.code === currentCode}
+                  lang={lang.code}
+                  aria-current={lang.code === currentCode ? 'true' : undefined}
                   onClick={() => handleSelect(lang.code)}
                   className={`w-full flex items-center justify-between gap-2 px-4 py-2 text-sm text-start hover:bg-gray-50 transition-colors ${
                     lang.code === currentCode ? 'text-primary font-medium' : 'text-gray-700'
                   }`}
                 >
                   <span>{lang.label}</span>
-                  {lang.code === currentCode && <Check size={16} className="flex-shrink-0" />}
+                  {lang.code === currentCode && <Check size={16} className="flex-shrink-0" aria-hidden="true" />}
                 </button>
               </li>
             ))}
