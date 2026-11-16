@@ -9,7 +9,8 @@
     "tabModel": "3. Model"
   },
   "header": {
-    "logoAlt": "NeuroPocket"
+    "logoAlt": "NeuroPocket",
+    "moreActions": "More actions"
   },
   "languageSwitcher": {
     "label": "Change language"
@@ -81,7 +82,10 @@
     "deleteImage": "Delete image",
     "deletePhoto": "Delete photo",
     "invalidFile": "\"{{name}}\" is not a valid image file. Please upload only PNG or JPG files.",
-    "errorProcessingFile": "Error processing file {{name}}"
+    "errorProcessingFile": "Error processing file {{name}}",
+    "picture": "{{group}}, picture {{n}}",
+    "pictureN": "Picture {{n}}",
+    "deletePicture": "Delete {{picture}}"
   },
   "training": {
     "loading": "Loading...",
@@ -118,7 +122,8 @@
     "notExpected": "Not the results you expected? Try selecting different training images to improve your model.",
     "goBackToData": "Go Back to Data",
     "modalTitle": "Take Photo",
-    "capturePhoto": "Capture Photo"
+    "capturePhoto": "Capture Photo",
+    "announce": "Prediction: {{group}}, {{percent}} percent sure"
   },
   "statusBanner": {
     "need2GroupsTitle": "Add at Least 2 Groups",
@@ -219,7 +224,8 @@
       "snow": "on snow",
       "water": "by water",
       "plants": "among plants"
-    }
+    },
+    "resultLine": "{{picture}}: the model says {{predicted}}, {{verdict}}"
   },
   "challengeIntro": {
     "title": "Welcome to the AI Bias Challenge!",

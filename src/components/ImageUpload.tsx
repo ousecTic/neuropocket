@@ -7,11 +7,14 @@ import Images from 'lucide-react/dist/esm/icons/images';
 import { useTranslation } from 'react-i18next';
 import { ClassImage } from '../types/project';
 import { LibraryPicker } from './LibraryPicker';
+import { useDialog } from '../hooks/useDialog';
 
 interface ImageUploadProps {
   onUpload: (dataUrls: string[]) => void;
   onDelete?: (imageId: string) => void;
   images?: ClassImage[];
+  /** The group's name, for describing its pictures ("Cats, picture 4"). */
+  groupName?: string;
 }
 
 // The live camera (getUserMedia) needs a secure context + browser permission, which
@@ -20,7 +23,7 @@ interface ImageUploadProps {
 const liveCameraSupported =
   typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
-export function ImageUpload({ onUpload, onDelete, images = [] }: ImageUploadProps) {
+export function ImageUpload({ onUpload, onDelete, images = [], groupName }: ImageUploadProps) {
   const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -234,6 +237,11 @@ export function ImageUpload({ onUpload, onDelete, images = [] }: ImageUploadProp
     setLoading(false);
   };
 
+  const { dialogProps: cameraDialogProps, titleId: cameraTitleId } = useDialog(showCamera, handleCloseCamera);
+  // Learners' own photos can't be described automatically: name the group and number them.
+  const describe = (n: number) =>
+    groupName ? t('imageUpload.picture', { group: groupName, n }) : t('imageUpload.pictureN', { n });
+
   return (
     <>
       <div className="space-y-4">
@@ -241,20 +249,22 @@ export function ImageUpload({ onUpload, onDelete, images = [] }: ImageUploadProp
         {images.length > 0 && (
           <div className="max-h-[32rem] overflow-y-auto border border-gray-200 rounded-lg p-3">
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
-              {images.map((image) => (
+              {images.map((image, index) => (
                 <div key={image.id} className="relative group aspect-square">
                   <img
                     src={image.dataUrl}
-                    alt={t('imageUpload.altClassExample')}
+                    alt={describe(index + 1)}
                     className="w-full h-full object-cover rounded-lg"
                   />
                   {onDelete && (
                     <button
+                      type="button"
                       onClick={() => onDelete(image.id)}
-                      className="absolute top-2 end-2 p-1.5 bg-red-500 bg-opacity-70 hover:bg-opacity-100 rounded-full text-white shadow transition-all hover:scale-110"
+                      className="absolute top-1 end-1 p-2 bg-red-600 bg-opacity-80 hover:bg-opacity-100 rounded-full text-white shadow transition-all motion-safe:hover:scale-110"
                       title={t('imageUpload.deleteImage')}
+                      aria-label={t('imageUpload.deletePicture', { picture: describe(index + 1) })}
                     >
-                      <X size={16} />
+                      <X size={18} aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -287,20 +297,26 @@ export function ImageUpload({ onUpload, onDelete, images = [] }: ImageUploadProp
             disabled={loading}
           />
 
-          {/* Upload Button */}
-          <label className={`flex-1 flex items-center justify-center gap-2 px-6 py-4 border-2 border-primary text-primary rounded-lg hover:bg-primary/10 cursor-pointer transition-colors font-medium ${loading ? 'opacity-60 pointer-events-none' : ''}`}>
-            <Upload size={20} />
+          {/* Upload Button: a real button that opens the hidden file picker, so it can be
+              reached with a keyboard or a switch (a label around a hidden input can't). */}
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={loading}
+            className="flex-1 flex items-center justify-center gap-2 px-6 py-4 border-2 border-primary text-primary rounded-lg hover:bg-primary/10 disabled:opacity-60 disabled:cursor-not-allowed transition-colors font-medium"
+          >
+            <Upload size={20} aria-hidden="true" />
             <span>{t('imageUpload.uploadPhotos')}</span>
-            <input
-              ref={fileInputRef}
-              type="file"
-              className="hidden"
-              accept="image/png,image/jpeg,image/jpg"
-              multiple
-              onChange={handleFileChange}
-              disabled={loading}
-            />
-          </label>
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            className="hidden"
+            accept="image/png,image/jpeg,image/jpg"
+            multiple
+            onChange={handleFileChange}
+            disabled={loading}
+          />
 
           {/* Example library button */}
           <button
@@ -336,10 +352,10 @@ export function ImageUpload({ onUpload, onDelete, images = [] }: ImageUploadProp
       {/* Camera Modal */}
       {showCamera && (
         <div className="fixed inset-0 bg-black bg-opacity-90 z-50">
-          <div className="bg-white rounded-lg w-full max-w-4xl fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto flex flex-col">
+          <div {...cameraDialogProps} className="bg-white rounded-lg w-full max-w-4xl fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto flex flex-col">
             {/* Modal Header */}
             <div className="flex-shrink-0 bg-white border-b px-4 py-3 flex items-center justify-between rounded-t-lg">
-              <h3 className="text-lg font-semibold">{t('imageUpload.modalTitle')}</h3>
+              <h3 id={cameraTitleId} className="text-lg font-semibold">{t('imageUpload.modalTitle')}</h3>
               <div className="flex items-center gap-2">
                 {!cameraError && (
                   <button
@@ -347,8 +363,9 @@ export function ImageUpload({ onUpload, onDelete, images = [] }: ImageUploadProp
                     onClick={handleFlipCamera}
                     className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                     title={t('imageUpload.flipCamera')}
+                    aria-label={t('imageUpload.flipCamera')}
                   >
-                    <SwitchCamera size={20} />
+                    <SwitchCamera size={20} aria-hidden="true" />
                   </button>
                 )}
                 <button
@@ -356,8 +373,9 @@ export function ImageUpload({ onUpload, onDelete, images = [] }: ImageUploadProp
                   onClick={handleCloseCamera}
                   className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                   title={t('imageUpload.close')}
+                  aria-label={t('imageUpload.close')}
                 >
-                  <X size={20} />
+                  <X size={20} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -411,10 +429,11 @@ export function ImageUpload({ onUpload, onDelete, images = [] }: ImageUploadProp
                             <button
                               type="button"
                               onClick={() => handleDeleteCapturedPhoto(index)}
-                              className="absolute top-1 end-1 p-1 bg-red-500 bg-opacity-70 hover:bg-opacity-100 rounded-full text-white shadow transition-all"
+                              className="absolute top-1 end-1 p-1.5 bg-red-600 bg-opacity-80 hover:bg-opacity-100 rounded-full text-white shadow transition-all"
                               title={t('imageUpload.deletePhoto')}
+                              aria-label={t('imageUpload.deletePicture', { picture: t('imageUpload.altCaptured', { index: index + 1 }) })}
                             >
-                              <X size={14} />
+                              <X size={16} aria-hidden="true" />
                             </button>
                           </div>
                         ))}

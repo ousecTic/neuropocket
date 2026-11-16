@@ -43,15 +43,17 @@ export function ProjectHeader({ title, backTo, backToExternal, action, secondary
                   <a
                     href={backTo}
                     className="me-4 p-2 text-gray-600 hover:text-gray-900 -ms-2"
+                    aria-label={t('library.back')}
                   >
-                    <ArrowLeft size={20} className="rtl:rotate-180" />
+                    <ArrowLeft size={20} className="rtl:rotate-180" aria-hidden="true" />
                   </a>
                 ) : (
                   <Link
                     to={backTo}
                     className="me-4 p-2 text-gray-600 hover:text-gray-900 -ms-2"
+                    aria-label={t('library.back')}
                   >
-                    <ArrowLeft size={20} className="rtl:rotate-180" />
+                    <ArrowLeft size={20} className="rtl:rotate-180" aria-hidden="true" />
                   </Link>
                 )
               )}
@@ -84,7 +86,7 @@ export function ProjectHeader({ title, backTo, backToExternal, action, secondary
                   {secondaryAction && (
                     <button
                       onClick={secondaryAction.onClick}
-                      className="flex items-center gap-2 bg-primary-light text-white px-4 py-2 rounded-lg hover:bg-primary transition-colors text-base whitespace-nowrap"
+                      className="flex items-center gap-2 bg-primary-dark text-white px-4 py-2 rounded-lg hover:bg-primary transition-colors text-base whitespace-nowrap"
                     >
                       {secondaryAction.label}
                     </button>
@@ -98,8 +100,10 @@ export function ProjectHeader({ title, backTo, backToExternal, action, secondary
                   <button
                     onClick={() => setShowMobileMenu(!showMobileMenu)}
                     className="p-2 text-gray-600 hover:text-gray-900"
+                    aria-label={t('header.moreActions')}
+                    aria-expanded={showMobileMenu}
                   >
-                    <MoreVertical size={20} />
+                    <MoreVertical size={20} aria-hidden="true" />
                   </button>
                 </div>
               )}
@@ -136,7 +140,7 @@ export function ProjectHeader({ title, backTo, backToExternal, action, secondary
               {secondaryAction && (
                 <button
                   onClick={() => handleActionClick(secondaryAction.onClick)}
-                  className="flex items-center gap-2 w-full bg-primary-light text-white px-4 py-2 rounded-lg hover:bg-primary transition-colors text-base"
+                  className="flex items-center gap-2 w-full bg-primary-dark text-white px-4 py-2 rounded-lg hover:bg-primary transition-colors text-base"
                 >
                   {secondaryAction.label}
                 </button>

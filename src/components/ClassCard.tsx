@@ -64,6 +64,9 @@ export function ClassCard({ projectId, classData }: ClassCardProps) {
                   }
                 }}
                 onKeyPress={handleKeyPress}
+                aria-label={t('classCard.rename')}
+                aria-invalid={renameError ? true : undefined}
+                aria-describedby={renameError ? `rename-error-${classData.id}` : undefined}
                 className={`w-full px-2 py-1 border rounded ${
                   renameError ? 'border-red-500' : ''
                 }`}
@@ -74,7 +77,7 @@ export function ClassCard({ projectId, classData }: ClassCardProps) {
                 {newName.length}/{MAX_CLASS_NAME_LENGTH}
               </div>
               {renameError && (
-                <p className="text-red-600 text-sm mt-1">{renameError}</p>
+                <p id={`rename-error-${classData.id}`} role="alert" className="text-red-600 text-sm mt-1">{renameError}</p>
               )}
             </div>
             <div className="flex justify-end gap-2 mt-2">
@@ -107,15 +110,17 @@ export function ClassCard({ projectId, classData }: ClassCardProps) {
                 onClick={() => setIsRenaming(true)}
                 className="w-10 h-10 flex items-center justify-center rounded-full bg-primary/20 text-primary hover:bg-primary/30 focus:outline-none focus:ring-2 focus:ring-primary/40"
                 title={t('classCard.rename')}
+                aria-label={`${t('classCard.rename')}: ${classData.name}`}
               >
-                <Pencil size={20} />
+                <Pencil size={20} aria-hidden="true" />
               </button>
               <button
                 onClick={() => setShowDeleteConfirm(true)}
                 className="w-10 h-10 flex items-center justify-center rounded-full bg-red-100 text-red-600 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-red-400"
                 title={t('classCard.delete')}
+                aria-label={`${t('classCard.delete')}: ${classData.name}`}
               >
-                <Trash2 size={20} />
+                <Trash2 size={20} aria-hidden="true" />
               </button>
             </div>
           </>
@@ -126,6 +131,7 @@ export function ClassCard({ projectId, classData }: ClassCardProps) {
         onUpload={(files) => addImageToClass(projectId, classData.id, files)}
         onDelete={(imageId) => deleteImageFromClass(projectId, classData.id, imageId)}
         images={classData.images}
+        groupName={classData.name}
       />
       
       <ConfirmDialog

@@ -11,6 +11,8 @@ interface TrainingSectionProps {
   onTrainingComplete?: () => void;
 }
 
+import { announce } from '../announce';
+
 export function TrainingSection({ project, onTrainingComplete }: TrainingSectionProps) {
   const { t } = useTranslation();
   const {
@@ -46,6 +48,14 @@ export function TrainingSection({ project, onTrainingComplete }: TrainingSection
     loadModel();
   }, [loadModel]);
 
+  // Tell screen-reader users how training is going, every 10 rounds of 50.
+  const epoch = trainingProgress && currentProjectId === project.id ? trainingProgress.epoch : null;
+  useEffect(() => {
+    if (epoch === null || !isTraining) return;
+    const round = epoch + 1;
+    if (round === 1 || round % 10 === 0) announce(t('training.roundOf', { current: round, total: 50 }));
+  }, [epoch, isTraining, t]);
+
   // Reset training state if switching projects
   useEffect(() => {
     if (currentProjectId && currentProjectId !== project.id) {
@@ -69,10 +79,12 @@ export function TrainingSection({ project, onTrainingComplete }: TrainingSection
       images: c.images.map(img => img.dataUrl)
     }));
 
+    announce(t('training.trainingInProgress'));
     const success = await trainModel(project.id, trainingClasses);
     if (!success) {
       setError(t('training.trainingFailed'));
     } else {
+      announce(`${t('training.successTitle')} ${t('training.successBody')}`);
       // Navigate to Model tab after successful training
       if (onTrainingComplete) {
         onTrainingComplete();

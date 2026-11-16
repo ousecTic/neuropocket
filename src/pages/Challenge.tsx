@@ -8,6 +8,7 @@ import { TrainingStatusBanner } from '../components/TrainingStatusBanner';
 import { StepTab } from '../components/StepTab';
 import { ChallengeTile } from '../components/ChallengeTile';
 import { describeChallengePicture } from '../library/challengePictures';
+import { announce } from '../announce';
 import { useTranslation, Trans } from 'react-i18next';
 import { getEmbeddedChallengeImages } from '../offline/embeddedAssets';
 
@@ -55,6 +56,14 @@ export function Challenge() {
   const [showIntro, setShowIntro] = useState(true);
   const [validationImages, setValidationImages] = useState<{ name: string; src: string }[]>([]);
   const [activeSection, setActiveSection] = useState<'data' | 'training' | 'testing'>('data');
+
+  // Tell screen-reader users how training is going, every 10 rounds of 50.
+  const epoch = trainingProgress && currentProjectId === challengeProjectId ? trainingProgress.epoch : null;
+  useEffect(() => {
+    if (epoch === null || !isTraining) return;
+    const round = epoch + 1;
+    if (round === 1 || round % 10 === 0) announce(t('challenge.roundOf', { current: round, total: 50 }));
+  }, [epoch, isTraining, t]);
 
   useEffect(() => {
     const initModel = async () => {
@@ -210,9 +219,11 @@ export function Challenge() {
     console.log('Training with classes:', classes);
 
     try {
+      announce(t('challenge.training'));
       const success = await trainModel(challengeProjectId, classes);
 
       if (success) {
+        announce(t('challenge.successTitle'));
         // Get final training progress from store
         const finalProgress = useMLStore.getState().trainingProgress;
         if (finalProgress) {
@@ -248,6 +259,7 @@ export function Challenge() {
     setTestResults([]);
     setError(null);
 
+    const lines: string[] = [];
     try {
       // Test each validation image
       for (const image of validationImages) {
@@ -268,7 +280,14 @@ export function Challenge() {
           predicted: prediction.className,
           confidence: prediction.probability
         }]);
+        lines.push(t('challenge.resultLine', {
+          picture: describeChallengePicture(t, image.name),
+          predicted: labelFor(prediction.className),
+          verdict: prediction.className === expected ? t('challenge.correct') : t('challenge.wrong'),
+        }));
       }
+      // Read the results out for screen-reader users, one picture after another.
+      announce(lines.join('. '));
     } catch (err) {
       console.error('Testing error:', err);
       setError(t('challenge.errorTesting'));
@@ -344,7 +363,7 @@ export function Challenge() {
           {/* Content */}
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
             {error && (
-              <div className="p-4 bg-red-50 text-red-700 rounded-lg mb-6">
+              <div role="alert" className="p-4 bg-red-50 text-red-700 rounded-lg mb-6">
                 {error}
               </div>
             )}
@@ -792,7 +811,7 @@ export function Challenge() {
                               </p>
                               <button
                                 onClick={() => setActiveSection('data')}
-                                className="w-full bg-primary-light text-white px-6 py-3 rounded-lg transition-colors hover:bg-primary font-medium"
+                                className="w-full bg-primary text-white px-6 py-3 rounded-lg transition-colors hover:bg-primary-dark font-medium"
                               >
                                 <span className="inline-block rtl:rotate-180">←</span>{' '}
                                 {t('challenge.goBackToData')}

@@ -10,6 +10,7 @@ import { PreviewSection } from '../components/PreviewSection';
 import { ProjectHeader } from '../components/ProjectHeader';
 import { TrainingStatusBanner } from '../components/TrainingStatusBanner';
 import { StepTab } from '../components/StepTab';
+import { useDialog } from '../hooks/useDialog';
 import { MAX_CLASS_NAME_LENGTH } from '../constants';
 import { useTranslation } from 'react-i18next';
 
@@ -32,6 +33,14 @@ export function ProjectDetail() {
   const canTest = project ? (isTrained && currentProjectId === project.id && canTrain) : false;
   // What to do before the Training step opens, for its lock.
   const trainHint = project && project.classes.length < 2 ? t('training.need2Groups') : t('training.needImagesAll');
+
+  const cancelAddClass = () => {
+    setIsAddingClass(false);
+    setNewClassName('');
+    setClassError(null);
+  };
+  const { dialogProps: addDialogProps, titleId: addTitleId } = useDialog(isAddingClass, cancelAddClass);
+  const addErrorId = `${addTitleId}-error`;
 
   useEffect(() => {
     loadProjects();
@@ -183,7 +192,7 @@ export function ProjectDetail() {
                     <div className="text-center">
                       <button
                         onClick={() => setActiveSection('training')}
-                        className="w-full bg-primary-light text-white px-6 py-3 rounded-lg transition-colors hover:bg-primary font-medium"
+                        className="w-full bg-primary text-white px-6 py-3 rounded-lg transition-colors hover:bg-primary-dark font-medium"
                       >
                         {t('projectDetail.continueToTraining')}{' '}
                         <span className="inline-block rtl:rotate-180">→</span>
@@ -219,8 +228,9 @@ export function ProjectDetail() {
           }}
           className="fixed bottom-6 end-6 bg-primary hover:bg-primary-dark text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 z-40 flex items-center gap-2"
           title={t('projectDetail.addGroup')}
+          aria-label={t('projectDetail.addGroup')}
         >
-          <Plus size={24} />
+          <Plus size={24} aria-hidden="true" />
           <span className="hidden sm:inline font-medium">{t('projectDetail.addGroup')}</span>
         </button>
       )}
@@ -228,8 +238,8 @@ export function ProjectDetail() {
       {/* Add Group Dialog */}
       {isAddingClass && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto">
-            <h2 className="text-xl font-semibold mb-4">{t('projectDetail.addNewGroup')}</h2>
+          <div {...addDialogProps} className="bg-white rounded-lg p-6 w-full max-w-md fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto">
+            <h2 id={addTitleId} className="text-xl font-semibold mb-4">{t('projectDetail.addNewGroup')}</h2>
             <form onSubmit={(e) => e.preventDefault()}>
               <div className="mb-4">
                 <input
@@ -244,6 +254,9 @@ export function ProjectDetail() {
                   }}
                   onKeyPress={handleKeyPress}
                   placeholder={t('projectDetail.enterGroupName')}
+                  aria-labelledby={addTitleId}
+                  aria-invalid={classError ? true : undefined}
+                  aria-describedby={classError ? addErrorId : undefined}
                   className={`w-full px-3 py-2 border rounded-lg mb-1 ${
                     classError ? 'border-red-500' : ''
                   }`}
@@ -254,17 +267,13 @@ export function ProjectDetail() {
                   {newClassName.length}/{MAX_CLASS_NAME_LENGTH}
                 </div>
                 {classError && (
-                  <p className="text-red-600 text-sm mt-1">{classError}</p>
+                  <p id={addErrorId} role="alert" className="text-red-600 text-sm mt-1">{classError}</p>
                 )}
               </div>
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    setIsAddingClass(false);
-                    setNewClassName('');
-                    setClassError(null);
-                  }}
+                  onClick={cancelAddClass}
                   className="px-4 py-2 text-gray-600 hover:text-gray-800"
                 >
                   {t('common.cancel')}
