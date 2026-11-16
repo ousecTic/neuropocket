@@ -5,6 +5,7 @@ import { ChallengeIntro } from '../components/ChallengeIntro';
 import Network from 'lucide-react/dist/esm/icons/network';
 import CheckCircle2 from 'lucide-react/dist/esm/icons/check-circle-2';
 import { TrainingStatusBanner } from '../components/TrainingStatusBanner';
+import { StepTab } from '../components/StepTab';
 import { useTranslation, Trans } from 'react-i18next';
 import { getEmbeddedChallengeImages } from '../offline/embeddedAssets';
 
@@ -314,43 +315,26 @@ export function Challenge() {
           {/* Section Tabs */}
           <div className="bg-white shadow-sm sticky top-0 z-30 border-b">
             <div className="max-w-6xl mx-auto px-4 sm:px-6">
-              <nav className="flex gap-8">
-                <button
+              <nav className="flex gap-1 sm:gap-8 overflow-x-auto">
+                <StepTab
+                  label={t('common.tabData')}
+                  active={activeSection === 'data'}
                   onClick={() => setActiveSection('data')}
-                  className={`px-4 py-4 font-medium border-b-2 transition-colors ${
-                    activeSection === 'data'
-                      ? 'border-primary text-primary'
-                      : 'border-transparent text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  {t('common.tabData')}
-                </button>
-                <button
+                />
+                <StepTab
+                  label={t('common.tabTraining')}
+                  active={activeSection === 'training'}
+                  locked={!isDataComplete}
+                  lockedHint={t('challenge.needOneEach')}
                   onClick={() => setActiveSection('training')}
-                  disabled={!isDataComplete}
-                  className={`px-4 py-4 font-medium border-b-2 transition-colors ${
-                    activeSection === 'training'
-                      ? 'border-primary text-primary'
-                      : !isDataComplete
-                        ? 'border-transparent text-gray-300 cursor-not-allowed'
-                        : 'border-transparent text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  {t('common.tabTraining')}
-                </button>
-                <button
+                />
+                <StepTab
+                  label={t('common.tabModel')}
+                  active={activeSection === 'testing'}
+                  locked={!isTrainingComplete}
+                  lockedHint={t('challenge.trainFirst')}
                   onClick={() => setActiveSection('testing')}
-                  disabled={!isTrainingComplete}
-                  className={`px-4 py-4 font-medium border-b-2 transition-colors ${
-                    activeSection === 'testing'
-                      ? 'border-primary text-primary'
-                      : !isTrainingComplete
-                        ? 'border-transparent text-gray-300 cursor-not-allowed'
-                        : 'border-transparent text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  {t('common.tabModel')}
-                </button>
+                />
               </nav>
             </div>
           </div>

@@ -9,6 +9,7 @@ import { TrainingSection } from '../components/TrainingSection';
 import { PreviewSection } from '../components/PreviewSection';
 import { ProjectHeader } from '../components/ProjectHeader';
 import { TrainingStatusBanner } from '../components/TrainingStatusBanner';
+import { StepTab } from '../components/StepTab';
 import { MAX_CLASS_NAME_LENGTH } from '../constants';
 import { useTranslation } from 'react-i18next';
 
@@ -29,6 +30,8 @@ export function ProjectDetail() {
                    project.classes.every(c => c.images.length > 0)) : false;
   // Model tab requires: trained AND current data still meets requirements
   const canTest = project ? (isTrained && currentProjectId === project.id && canTrain) : false;
+  // What to do before the Training step opens, for its lock.
+  const trainHint = project && project.classes.length < 2 ? t('training.need2Groups') : t('training.needImagesAll');
 
   useEffect(() => {
     loadProjects();
@@ -100,43 +103,26 @@ export function ProjectDetail() {
       {/* Section Tabs */}
       <div className="bg-white shadow-sm sticky top-0 z-30 border-b">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <nav className="flex gap-8">
-            <button
+          <nav className="flex gap-1 sm:gap-8 overflow-x-auto">
+            <StepTab
+              label={t('common.tabData')}
+              active={activeSection === 'classes'}
               onClick={() => setActiveSection('classes')}
-              className={`px-4 py-4 font-medium border-b-2 transition-colors ${
-                activeSection === 'classes'
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              {t('common.tabData')}
-            </button>
-            <button
+            />
+            <StepTab
+              label={t('common.tabTraining')}
+              active={activeSection === 'training'}
+              locked={!canTrain}
+              lockedHint={trainHint}
               onClick={() => canTrain && setActiveSection('training')}
-              disabled={!canTrain}
-              className={`px-4 py-4 font-medium border-b-2 transition-colors ${
-                activeSection === 'training'
-                  ? 'border-primary text-primary'
-                  : !canTrain
-                    ? 'border-transparent text-gray-300 cursor-not-allowed'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              {t('common.tabTraining')}
-            </button>
-            <button
+            />
+            <StepTab
+              label={t('common.tabModel')}
+              active={activeSection === 'preview'}
+              locked={!canTest}
+              lockedHint={canTrain ? t('statusBanner.trainFirstTitle') : trainHint}
               onClick={() => canTest && setActiveSection('preview')}
-              disabled={!canTest}
-              className={`px-4 py-4 font-medium border-b-2 transition-colors ${
-                activeSection === 'preview'
-                  ? 'border-primary text-primary'
-                  : !canTest
-                    ? 'border-transparent text-gray-300 cursor-not-allowed'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              {t('common.tabModel')}
-            </button>
+            />
           </nav>
         </div>
       </div>
