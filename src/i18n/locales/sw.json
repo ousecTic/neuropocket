@@ -10,7 +10,8 @@
     "tabModel": "3. Modeli"
   },
   "header": {
-    "logoAlt": "NeuroPocket"
+    "logoAlt": "NeuroPocket",
+    "moreActions": "Vitendo zaidi"
   },
   "languageSwitcher": {
     "label": "Badilisha lugha"
@@ -82,7 +83,10 @@
     "deleteImage": "Futa picha",
     "deletePhoto": "Futa picha",
     "invalidFile": "\"{{name}}\" si faili halali ya picha. Tafadhali pakia faili za PNG au JPG pekee.",
-    "errorProcessingFile": "Hitilafu wakati wa kuchakata faili {{name}}"
+    "errorProcessingFile": "Hitilafu wakati wa kuchakata faili {{name}}",
+    "picture": "{{group}}, picha ya {{n}}",
+    "pictureN": "Picha ya {{n}}",
+    "deletePicture": "Futa {{picture}}"
   },
   "training": {
     "loading": "Inapakia...",
@@ -119,7 +123,8 @@
     "notExpected": "Matokeo si ulivyotarajia? Jaribu kuchagua picha tofauti za mafunzo ili kuboresha modeli yako.",
     "goBackToData": "Rudi kwenye Data",
     "modalTitle": "Piga Picha",
-    "capturePhoto": "Piga Picha"
+    "capturePhoto": "Piga Picha",
+    "announce": "Utabiri: {{group}}, uhakika asilimia {{percent}}"
   },
   "statusBanner": {
     "need2GroupsTitle": "Ongeza Angalau Makundi 2",
@@ -204,7 +209,24 @@
     "errorTrainingFailed": "Mafunzo yameshindwa. Jaribu tena kwa picha tofauti.",
     "errorTrainingGeneric": "Hitilafu ilitokea wakati wa mafunzo. Jaribu tena kwa picha tofauti.",
     "errorTrainFirst": "Tafadhali funza modeli kwanza kabla ya kuijaribu.",
-    "errorTesting": "Hitilafu ilitokea wakati wa majaribio. Tafadhali jaribu tena."
+    "errorTesting": "Hitilafu ilitokea wakati wa majaribio. Tafadhali jaribu tena.",
+    "picture": "{{animal}}, {{place}}",
+    "animals": {
+      "blackBear": "Dubu mweusi",
+      "whiteBear": "Dubu mweupe au wa rangi ya krimu",
+      "blackDog": "Mbwa mweusi",
+      "whiteDog": "Mbwa mweupe au wa rangi ya krimu"
+    },
+    "places": {
+      "grass": "kwenye nyasi",
+      "rocks": "kwenye miamba",
+      "ground": "kwenye ardhi tupu",
+      "path": "kwenye njia",
+      "snow": "kwenye theluji",
+      "water": "karibu na maji",
+      "plants": "katikati ya mimea"
+    },
+    "resultLine": "{{picture}}: modeli inasema {{predicted}}, {{verdict}}"
   },
   "challengeIntro": {
     "title": "Karibu kwenye Changamoto ya Upendeleo wa AI!",

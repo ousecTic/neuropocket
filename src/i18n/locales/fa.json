@@ -10,7 +10,8 @@
     "tabModel": "۳. نمونه"
   },
   "header": {
-    "logoAlt": "NeuroPocket"
+    "logoAlt": "NeuroPocket",
+    "moreActions": "کارهای بیشتر"
   },
   "languageSwitcher": {
     "label": "تغییر زبان"
@@ -82,7 +83,10 @@
     "deleteImage": "حذف تصویر",
     "deletePhoto": "حذف عکس",
     "invalidFile": "«{{name}}» یک فایل تصویری معتبر نیست. لطفاً فقط فایل‌های PNG یا JPG را بارگذاری کنید.",
-    "errorProcessingFile": "خطا در پردازش فایل {{name}}"
+    "errorProcessingFile": "خطا در پردازش فایل {{name}}",
+    "picture": "{{group}}، تصویر {{n}}",
+    "pictureN": "تصویر {{n}}",
+    "deletePicture": "حذف {{picture}}"
   },
   "training": {
     "loading": "در حال آماده‌سازی...",
@@ -119,7 +123,8 @@
     "notExpected": "نتایج مطابق انتظار شما نیست؟ برای بهبود نمونه، تصاویر آموزشی متفاوتی انتخاب کنید.",
     "goBackToData": "بازگشت به داده‌ها",
     "modalTitle": "گرفتن عکس",
-    "capturePhoto": "گرفتن عکس"
+    "capturePhoto": "گرفتن عکس",
+    "announce": "پیش‌بینی: {{group}}، با {{percent}} درصد اطمینان"
   },
   "statusBanner": {
     "need2GroupsTitle": "حداقل ۲ گروه اضافه کنید",
@@ -204,7 +209,24 @@
     "errorTrainingFailed": "آموزش ناموفق بود. لطفاً با تصاویر متفاوت دوباره تلاش کنید.",
     "errorTrainingGeneric": "هنگام آموزش خطایی رخ داد. لطفاً با تصاویر متفاوت دوباره تلاش کنید.",
     "errorTrainFirst": "لطفاً پیش از آزمایش، ابتدا نمونه را آموزش دهید.",
-    "errorTesting": "هنگام آزمایش خطایی رخ داد. لطفاً دوباره تلاش کنید."
+    "errorTesting": "هنگام آزمایش خطایی رخ داد. لطفاً دوباره تلاش کنید.",
+    "picture": "{{animal}}، {{place}}",
+    "animals": {
+      "blackBear": "خرس سیاه",
+      "whiteBear": "خرس سفید یا کرم",
+      "blackDog": "سگ سیاه",
+      "whiteDog": "سگ سفید یا کرم"
+    },
+    "places": {
+      "grass": "روی چمن",
+      "rocks": "روی سنگ‌ها",
+      "ground": "روی زمین خالی",
+      "path": "روی یک راه",
+      "snow": "روی برف",
+      "water": "کنار آب",
+      "plants": "میان گیاهان"
+    },
+    "resultLine": "{{picture}}: مدل می‌گوید {{predicted}}، {{verdict}}"
   },
   "challengeIntro": {
     "title": "به چالش سوگیری هوش مصنوعی خوش آمدید!",
