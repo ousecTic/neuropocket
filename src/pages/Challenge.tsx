@@ -6,6 +6,8 @@ import Network from 'lucide-react/dist/esm/icons/network';
 import CheckCircle2 from 'lucide-react/dist/esm/icons/check-circle-2';
 import { TrainingStatusBanner } from '../components/TrainingStatusBanner';
 import { StepTab } from '../components/StepTab';
+import { ChallengeTile } from '../components/ChallengeTile';
+import { describeChallengePicture } from '../library/challengePictures';
 import { useTranslation, Trans } from 'react-i18next';
 import { getEmbeddedChallengeImages } from '../offline/embeddedAssets';
 
@@ -388,30 +390,13 @@ export function Challenge() {
                         {images
                           .filter(img => img.type === classTypes.class1)
                           .map(image => (
-                            <div
+                            <ChallengeTile
                               key={image.id}
-                              className={`relative aspect-square rounded-lg overflow-hidden cursor-pointer border-2 transition-all hover:scale-105 ${
-                                selectedClass1.includes(image.id)
-                                  ? 'border-primary-light shadow-lg'
-                                  : 'border-transparent hover:border-gray-300'
-                              }`}
-                              onClick={() => handleImageSelect(image)}
-                            >
-                              <img
-                                src={image.src}
-                                alt={t('challenge.bears')}
-                                className="w-full h-full object-cover"
-                              />
-                              {selectedClass1.includes(image.id) && (
-                                <div className="absolute inset-0 bg-primary-light bg-opacity-10">
-                                  <div className="absolute top-1 end-1 bg-primary-light rounded-full p-1">
-                                    <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                    </svg>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
+                              src={image.src}
+                              description={describeChallengePicture(t, image.id)}
+                              selected={selectedClass1.includes(image.id)}
+                              onToggle={() => handleImageSelect(image)}
+                            />
                           ))}
                       </div>
                     </div>
@@ -436,30 +421,13 @@ export function Challenge() {
                         {images
                           .filter(img => img.type === classTypes.class2)
                           .map(image => (
-                            <div
+                            <ChallengeTile
                               key={image.id}
-                              className={`relative aspect-square rounded-lg overflow-hidden cursor-pointer border-2 transition-all hover:scale-105 ${
-                                selectedClass2.includes(image.id)
-                                  ? 'border-primary-light shadow-lg'
-                                  : 'border-transparent hover:border-gray-300'
-                              }`}
-                              onClick={() => handleImageSelect(image)}
-                            >
-                              <img
-                                src={image.src}
-                                alt={t('challenge.dogs')}
-                                className="w-full h-full object-cover"
-                              />
-                              {selectedClass2.includes(image.id) && (
-                                <div className="absolute inset-0 bg-primary-light bg-opacity-10">
-                                  <div className="absolute top-1 end-1 bg-primary-light rounded-full p-1">
-                                    <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                    </svg>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
+                              src={image.src}
+                              description={describeChallengePicture(t, image.id)}
+                              selected={selectedClass2.includes(image.id)}
+                              onToggle={() => handleImageSelect(image)}
+                            />
                           ))}
                       </div>
                     </div>
@@ -682,7 +650,7 @@ export function Challenge() {
                                   <div>
                                     <img 
                                       src={validationImages.find(img => img.name === result.imageName)?.src} 
-                                      alt={result.imageName}
+                                      alt={describeChallengePicture(t, result.imageName)}
                                       className="w-16 h-16 object-cover rounded"
                                     />
                                   </div>
@@ -757,7 +725,7 @@ export function Challenge() {
                               <div className="flex gap-4 mb-3">
                                 <img 
                                   src={validationImages.find(img => img.name === result.imageName)?.src} 
-                                  alt={result.imageName}
+                                  alt={describeChallengePicture(t, result.imageName)}
                                   className="w-20 h-20 object-cover rounded"
                                 />
                                 <div className="flex-1 space-y-2">
