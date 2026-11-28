@@ -97,7 +97,7 @@ export function LibraryPicker(props: LibraryPickerProps) {
     >
       <div className="aspect-square rounded-md bg-gray-100" style={tileStyle(cls, 0)} />
       <div className="px-1 py-1.5">
-        <p className="text-sm font-medium text-gray-900 truncate" title={cls.name}>{cls.name}</p>
+        <p className="text-sm font-medium text-gray-900 break-words" title={cls.name}>{cls.name}</p>
       </div>
     </button>
   );

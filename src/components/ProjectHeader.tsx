@@ -64,7 +64,7 @@ export function ProjectHeader({ title, backTo, backToExternal, action, secondary
               )}
               <div className="flex items-center gap-3 min-w-0">
                 <img src={logo} alt={t('header.logoAlt')} className="flex-shrink-0" style={{ height: '32px', width: 'auto' }} />
-                <h1 className="text-xl font-bold text-gray-900 truncate">{title}</h1>
+                <h1 className="text-xl font-bold text-gray-900 min-w-0 break-words">{title}</h1>
               </div>
             </div>
 

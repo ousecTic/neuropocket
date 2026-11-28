@@ -112,7 +112,7 @@ export function ProjectDetail() {
       {/* Section Tabs */}
       <div className="bg-white shadow-sm sticky top-0 z-30 border-b">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <nav className="flex gap-1 sm:gap-8 overflow-x-auto">
+          <nav className="flex flex-wrap gap-x-1 sm:gap-x-8">
             <StepTab
               label={t('common.tabData')}
               active={activeSection === 'classes'}

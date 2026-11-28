@@ -52,3 +52,39 @@ body {
   background: white;
   overflow-x: hidden;
 }
+
+/* ---------- Browsers before 2021 (Android 9's WebView and older) ----------
+   Found on an Android 9 emulator (WebView 69). Newer browsers skip all of this. */
+
+/* Tailwind's button reset is written with :where(), which old browsers don't know, so they drop
+   the whole rule and buttons get the browser's grey background (and weaker contrast). */
+@layer base {
+  button, [type='button'], [type='reset'], [type='submit'] {
+    -webkit-appearance: button;
+    background-color: transparent;
+    background-image: none;
+  }
+}
+
+/* Square picture tiles: without aspect-ratio they collapsed to thin bars and showed no picture. */
+@supports not (aspect-ratio: 1 / 1) {
+  .aspect-square { position: relative; height: 0; padding-bottom: 100%; }
+  .aspect-square > img, .aspect-square > video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+}
+
+/* Full-screen backdrops (inset-0) and badges placed with start/end: plain sides first. */
+@supports not (inset: 0) {
+  .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+}
+@supports not (inset-inline-end: 0) {
+  .end-1 { right: 0.25rem; }
+  .end-4 { right: 1rem; }
+  .end-6 { right: 1.5rem; }
+  .start-3 { left: 0.75rem; }
+  .start-4 { left: 1rem; }
+  [dir='rtl'] .end-1 { right: auto; left: 0.25rem; }
+  [dir='rtl'] .end-4 { right: auto; left: 1rem; }
+  [dir='rtl'] .end-6 { right: auto; left: 1.5rem; }
+  [dir='rtl'] .start-3 { left: auto; right: 0.75rem; }
+  [dir='rtl'] .start-4 { left: auto; right: 1rem; }
+}
