@@ -149,7 +149,7 @@ export function LibraryPicker(props: LibraryPickerProps) {
               type="button"
               onClick={() => handleTileClick(cls, i)}
               aria-pressed={mode === 'images' ? selected : undefined}
-              aria-label={`${cls.name} ${i + 1}`}
+              aria-label={t('library.pictureOf', { group: cls.name, n: i + 1, total: cls.count })}
               className={`relative aspect-square rounded-lg bg-gray-100 border-4 transition-colors ${
                 selected ? 'border-primary' : 'border-transparent hover:border-primary/40'
               }`}

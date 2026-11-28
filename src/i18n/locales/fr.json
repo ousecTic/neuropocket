@@ -262,6 +262,7 @@
     "loading": "Chargement des exemples...",
     "error": "Impossible de charger les images d'exemple.",
     "pickExample": "Choisir un exemple",
-    "tapToTest": "Touchez une image pour tester votre IA."
+    "tapToTest": "Touchez une image pour tester votre IA.",
+    "pictureOf": "{{group}}, image {{n}} sur {{total}}"
   }
 }

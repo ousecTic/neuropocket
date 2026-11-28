@@ -261,6 +261,7 @@
     "loading": "Loading examples...",
     "error": "Could not load the example pictures.",
     "pickExample": "Pick Example",
-    "tapToTest": "Tap a picture to test your AI."
+    "tapToTest": "Tap a picture to test your AI.",
+    "pictureOf": "{{group}}, picture {{n}} of {{total}}"
   }
 }

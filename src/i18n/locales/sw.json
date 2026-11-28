@@ -262,6 +262,7 @@
     "loading": "Inapakia mifano...",
     "error": "Imeshindwa kupakia picha za mfano.",
     "pickExample": "Chagua Mfano",
-    "tapToTest": "Gusa picha ili kujaribu AI yako."
+    "tapToTest": "Gusa picha ili kujaribu AI yako.",
+    "pictureOf": "{{group}}, picha ya {{n}} kati ya {{total}}"
   }
 }
