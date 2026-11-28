@@ -93,9 +93,9 @@ export function LibraryPicker(props: LibraryPickerProps) {
       key={cls.slug}
       type="button"
       onClick={() => handleClassClick(cls)}
-      className="flex flex-col justify-start text-start rounded-lg overflow-hidden border-2 border-transparent hover:border-primary/40 transition-colors"
+      className="flex flex-col items-stretch justify-start text-start rounded-lg overflow-hidden border-2 border-transparent hover:border-primary/40 transition-colors"
     >
-      <div className="aspect-square rounded-md bg-gray-100" style={tileStyle(cls, 0)} />
+      <div className="w-full aspect-square rounded-md bg-gray-100" style={tileStyle(cls, 0)} />
       <div className="px-1 py-1.5">
         <p className="text-sm font-medium text-gray-900 break-words" title={cls.name}>{cls.name}</p>
       </div>
