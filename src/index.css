@@ -74,7 +74,8 @@ body {
 
 /* Full-screen backdrops (inset-0) and badges placed with start/end: plain sides first. */
 @supports not (inset: 0) {
-  .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+  /* Not top/right/bottom/left: the build's CSS minifier merges those back into "inset". */
+  .inset-0 { top: 0; left: 0; width: 100%; height: 100%; }
 }
 @supports not (inset-inline-end: 0) {
   .end-1 { right: 0.25rem; }
