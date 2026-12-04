@@ -40,3 +40,6 @@ ios/
 # Android signing keys (see "Signing the Android app" in the README)
 *.jks
 *.keystore
+
+bench/node_modules
+bench/results/

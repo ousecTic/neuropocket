@@ -70,15 +70,9 @@ export default defineConfig(({ mode }) => {
     ...(offline ? [stripOnlineOnlyHeadLinks(), viteSingleFile(), moveInlineScriptToBodyEnd()] : []),
     ...(offline ? [] : [VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: [
-        'favicon.ico', 
-        'apple-touch-icon.png', 
-        'mask-icon.svg', 
-        'model/model.json', 
-        'model/group1-shard1of2.bin', 
-        'model/group1-shard2of2.bin',
-        'offline-demo.png'
-      ],
+      // The model and everything else in public/ is precached through globPatterns
+      // below; listing files here too only duplicated their precache entries.
+      includeAssets: [],
       manifest: {
         name: 'NeuroPocket',
         short_name: 'NeuroPocket',
@@ -113,6 +107,9 @@ export default defineConfig(({ mode }) => {
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2,json,bin,wasm}'],
+        // tf.js only runs its multi-threaded WASM build on cross-origin-isolated pages,
+        // which the app isn't, so caching it would only cost every phone 435 KB.
+        globIgnores: ['**/tfjs-backend-wasm-threaded-simd-*.wasm'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         runtimeCaching: [
           {

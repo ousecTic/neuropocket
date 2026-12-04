@@ -3,6 +3,7 @@ import { ProjectHeader } from '../components/ProjectHeader';
 import { useMLStore } from '../store/useMLStore';
 import { ChallengeIntro } from '../components/ChallengeIntro';
 import Network from 'lucide-react/dist/esm/icons/network';
+import { TRAINING_EPOCHS } from '../constants';
 import CheckCircle2 from 'lucide-react/dist/esm/icons/check-circle-2';
 import { TrainingStatusBanner } from '../components/TrainingStatusBanner';
 import { useTranslation, Trans } from 'react-i18next';
@@ -544,12 +545,12 @@ export function Challenge() {
                             <div className="space-y-4">
                               <div className="flex justify-between text-sm text-gray-600">
                                 <span>{t('challenge.roundsOfTraining')}</span>
-                                <span>{t('challenge.roundOf', { current: trainingProgress.epoch + 1, total: 50 })}</span>
+                                <span>{t('challenge.roundOf', { current: trainingProgress.epoch + 1, total: TRAINING_EPOCHS })}</span>
                               </div>
                               <div className="w-full bg-gray-200 rounded-full h-2">
                                 <div 
                                   className="bg-primary h-2 rounded-full transition-all duration-300" 
-                                  style={{ width: `${((trainingProgress.epoch + 1) / 50) * 100}%` }}
+                                  style={{ width: `${((trainingProgress.epoch + 1) / TRAINING_EPOCHS) * 100}%` }}
                                 />
                               </div>
                             </div>
@@ -623,12 +624,12 @@ export function Challenge() {
                           <div className="space-y-4">
                             <div className="flex justify-between text-sm text-gray-600">
                               <span>{t('challenge.roundsOfTraining')}</span>
-                              <span>{t('challenge.roundOf', { current: trainingProgress.epoch + 1, total: 50 })}</span>
+                              <span>{t('challenge.roundOf', { current: trainingProgress.epoch + 1, total: TRAINING_EPOCHS })}</span>
                             </div>
                             <div className="w-full bg-gray-200 rounded-full h-2">
                               <div 
                                 className="bg-primary h-2 rounded-full transition-all duration-300" 
-                                style={{ width: `${((trainingProgress.epoch + 1) / 50) * 100}%` }}
+                                style={{ width: `${((trainingProgress.epoch + 1) / TRAINING_EPOCHS) * 100}%` }}
                               />
                             </div>
                           </div>
