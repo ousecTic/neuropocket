@@ -1,0 +1,13 @@
+{
+  "name": "neuropocket-bench",
+  "private": true,
+  "type": "module",
+  "description": "Measures how fast NeuroPocket loads and trains on a slow phone connection. See bench/README.md.",
+  "scripts": {
+    "load": "node load.mjs",
+    "ml": "node ml.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}

@@ -37,14 +37,59 @@ jobs:
       - name: Build offline single-file
         run: npm run build:offline
 
-  android-smoke:
-    name: Old-Android smoke test
-    # API 27 (Android 8.1, a 2018 OS) with the google_apis image, which ships an
-    # era-correct WebView. The bare AOSP "default" image has NO WebView, so the app
-    # can't render there. A strong free proxy for a 2018 Android device, not a
-    # guarantee for any specific handset.
+  e2e:
+    name: End-to-end (${{ matrix.browser }})
+    # e2e/app.spec.ts: build a project from example pictures, train, predict; the Bias
+    # Challenge; training with the page in the background; offline use. In Chrome
+    # (Android), Safari (iPhone) and Firefox engines on phone-sized screens.
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run build:offline
+      - name: Install the browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Run the end-to-end tests
+        run: npx playwright test --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-report-${{ matrix.browser }}
+          path: playwright-report/
+          if-no-files-found: ignore
+
+  android-e2e:
+    name: Android ${{ matrix.android }} end-to-end
+    # The debug APK on emulators of three Android generations, with the google_apis
+    # images, which ship that era's WebView (the bare AOSP image has none). e2e/android/
+    # run.mjs drives the app's real WebView: picks example pictures, trains, predicts,
+    # restarts the app, and runs the Bias Challenge. A strong free proxy for phones of
+    # those years, not a guarantee for any specific handset.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - android: '8.1'
+            api-level: 27
+            arch: x86
+          - android: '9'
+            api-level: 28
+            arch: x86_64
+          - android: '14'
+            api-level: 34
+            arch: x86_64
     steps:
       - uses: actions/checkout@v4
       - name: Enable KVM
@@ -54,7 +99,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # 22+ for the built-in WebSocket that e2e/android/run.mjs uses.
+          node-version: 22
           cache: npm
       - uses: actions/setup-java@v4
         with:
@@ -66,26 +112,27 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
-      - name: Smoke test on Android 8 emulator
+      - name: Test on the Android ${{ matrix.android }} emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 27
+          api-level: ${{ matrix.api-level }}
           target: google_apis
-          arch: x86
+          arch: ${{ matrix.arch }}
+          ram-size: 3072M
           force-avd-creation: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
-          script: bash .github/scripts/android-smoke.sh
+          script: node e2e/android/run.mjs
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
-          name: android-smoke-screenshot
-          path: smoke.png
-          if-no-files-found: warn
+          name: android-${{ matrix.android }}-failure
+          path: e2e-android-failure.*
+          if-no-files-found: ignore
 
   merge:
     name: Auto-merge
-    needs: [check, android-smoke]
+    needs: [check, e2e, android-e2e]
     runs-on: ubuntu-latest
     steps:
       - name: Squash-merge the PR

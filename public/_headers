@@ -1,0 +1,8 @@
+# Netlify response headers for the web app.
+#
+# Files in /assets/ have a content hash in their names, so a changed file always gets
+# a new name: browsers can keep them for a year without asking the server again.
+# Without this Netlify sends "max-age=0, must-revalidate", and every visit without the
+# service worker (e.g. in in-app browsers) re-checked each file, a round trip apiece.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Network from 'lucide-react/dist/esm/icons/network';
+import { TRAINING_EPOCHS } from '../constants';
 import AlertCircle from 'lucide-react/dist/esm/icons/alert-circle';
 import CheckCircle2 from 'lucide-react/dist/esm/icons/check-circle-2';
 import { useMLStore } from '../store/useMLStore';
@@ -104,7 +105,7 @@ export function TrainingSection({ project, onTrainingComplete }: TrainingSection
     const metrics = trainingProgress;
 
     const currentEpoch = metrics.epoch;
-    const progress = ((currentEpoch + 1) / 50) * 100;
+    const progress = ((currentEpoch + 1) / TRAINING_EPOCHS) * 100;
 
 
     return (
@@ -113,7 +114,7 @@ export function TrainingSection({ project, onTrainingComplete }: TrainingSection
         <div className="space-y-4">
           <div className="flex justify-between text-sm text-gray-600">
             <span>{t('training.roundsOfTraining')}</span>
-            <span>{t('training.roundOf', { current: currentEpoch + 1, total: 50 })}</span>
+            <span>{t('training.roundOf', { current: currentEpoch + 1, total: TRAINING_EPOCHS })}</span>
           </div>
           <div className="w-full bg-gray-200 rounded-full h-2">
             <div 
