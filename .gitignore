@@ -43,3 +43,9 @@ ios/
 
 bench/node_modules
 bench/results/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+e2e-android-failure.*
