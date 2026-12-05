@@ -24,15 +24,20 @@
     "cap:sync": "cap sync",
     "cap:open:android": "cap open android",
     "generate:icons": "capacitor-assets generate --android",
-    "build:library": "node scripts/build-library.mjs"
+    "build:library": "node scripts/build-library.mjs",
+    "e2e": "playwright test",
+    "e2e:android": "node e2e/android/run.mjs"
   },
   "dependencies": {
     "@capacitor-community/electron": "^5.0.1",
     "@capacitor/android": "^6.2.0",
     "@capacitor/cli": "^6.2.0",
     "@capacitor/core": "^6.2.0",
-    "@tensorflow/tfjs": "^4.17.0",
+    "@tensorflow/tfjs-backend-cpu": "^4.22.0",
     "@tensorflow/tfjs-backend-wasm": "4.22.0",
+    "@tensorflow/tfjs-converter": "^4.22.0",
+    "@tensorflow/tfjs-core": "^4.22.0",
+    "@tensorflow/tfjs-layers": "^4.22.0",
     "i18next": "^26.3.3",
     "idb": "^8.0.0",
     "lucide-react": "^0.344.0",
@@ -46,6 +51,7 @@
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
     "@eslint/js": "^9.9.1",
+    "@playwright/test": "^1.65.2",
     "@types/react": "^18.3.5",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.4",

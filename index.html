@@ -9,7 +9,11 @@
     <title>NeuroPocket</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Loaded without blocking the first paint (media="print" until it arrives): on a
+         slow or filtered connection a render-blocking stylesheet from another server
+         kept the page blank, loading screen included. Text shows in the system font
+         until Inter arrives. -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
     <link rel="mask-icon" href="/mask-icon.svg" color="#258EC2">
     <style>
