@@ -11,6 +11,7 @@ import {
   extractTiles,
   allTileIndices,
 } from '../library/library';
+import { useDialog } from '../hooks/useDialog';
 
 type LibraryPickerProps =
   | {
@@ -37,6 +38,7 @@ export function LibraryPicker(props: LibraryPickerProps) {
   // The class being viewed and, in 'images' mode, the chosen tile indices.
   const [openClass, setOpenClass] = useState<LibraryClass | null>(null);
   const [selectedTiles, setSelectedTiles] = useState<number[]>([]);
+  const { dialogProps, titleId } = useDialog(true, onClose);
 
   useEffect(() => {
     getLibraryClasses().then(setClasses).catch(() => setLoadError(true));
@@ -91,11 +93,11 @@ export function LibraryPicker(props: LibraryPickerProps) {
       key={cls.slug}
       type="button"
       onClick={() => handleClassClick(cls)}
-      className="text-start rounded-lg overflow-hidden border-2 border-transparent hover:border-primary/40 transition-colors"
+      className="flex flex-col items-stretch justify-start text-start rounded-lg overflow-hidden border-2 border-transparent hover:border-primary/40 transition-colors"
     >
-      <div className="aspect-square rounded-md bg-gray-100" style={tileStyle(cls, 0)} />
+      <div className="w-full aspect-square rounded-md bg-gray-100" style={tileStyle(cls, 0)} />
       <div className="px-1 py-1.5">
-        <p className="text-sm font-medium text-gray-900 truncate" title={cls.name}>{cls.name}</p>
+        <p className="text-sm font-medium text-gray-900 break-words" title={cls.name}>{cls.name}</p>
       </div>
     </button>
   );
@@ -147,7 +149,7 @@ export function LibraryPicker(props: LibraryPickerProps) {
               type="button"
               onClick={() => handleTileClick(cls, i)}
               aria-pressed={mode === 'images' ? selected : undefined}
-              aria-label={`${cls.name} ${i + 1}`}
+              aria-label={t('library.pictureOf', { group: cls.name, n: i + 1, total: cls.count })}
               className={`relative aspect-square rounded-lg bg-gray-100 border-4 transition-colors ${
                 selected ? 'border-primary' : 'border-transparent hover:border-primary/40'
               }`}
@@ -167,7 +169,7 @@ export function LibraryPicker(props: LibraryPickerProps) {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-90 z-50">
-      <div className="bg-white rounded-lg w-full max-w-4xl fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-h-[90vh] flex flex-col">
+      <div {...dialogProps} className="bg-white rounded-lg w-full max-w-4xl fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex-shrink-0 border-b px-4 py-3 flex items-center justify-between gap-2 rounded-t-lg">
           <div className="flex items-center gap-2 min-w-0">
@@ -177,19 +179,21 @@ export function LibraryPicker(props: LibraryPickerProps) {
                 onClick={() => setOpenClass(null)}
                 className="p-2 -ms-2 hover:bg-gray-100 rounded-full transition-colors"
                 title={t('library.back')}
+                aria-label={t('library.back')}
               >
-                <ArrowLeft size={20} className="rtl:rotate-180" />
+                <ArrowLeft size={20} className="rtl:rotate-180" aria-hidden="true" />
               </button>
             )}
-            <h3 className="text-lg font-semibold truncate">{openClass?.name ?? t('library.titleImages')}</h3>
+            <h3 id={titleId} className="text-lg font-semibold truncate">{openClass?.name ?? t('library.titleImages')}</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="p-2 hover:bg-gray-100 rounded-full transition-colors"
             title={t('imageUpload.close')}
+            aria-label={t('imageUpload.close')}
           >
-            <X size={20} />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -197,12 +201,13 @@ export function LibraryPicker(props: LibraryPickerProps) {
         {!openClass && (
           <div className="flex-shrink-0 px-4 pt-4">
             <div className="relative">
-              <Search size={18} className="absolute top-1/2 -translate-y-1/2 start-3 text-gray-400 pointer-events-none" />
+              <Search size={18} className="absolute top-1/2 -translate-y-1/2 start-3 text-gray-500 pointer-events-none" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t('library.searchPlaceholder')}
+                aria-label={t('library.searchPlaceholder')}
                 className="w-full ps-10 pe-3 py-2 border rounded-lg"
               />
             </div>
@@ -217,7 +222,7 @@ export function LibraryPicker(props: LibraryPickerProps) {
         {/* Footer ('images' mode, class view) */}
         {mode === 'images' && openClass && (
           <div className="flex-shrink-0 border-t px-4 py-3 flex items-center gap-3 rounded-b-lg">
-            {addError && <p className="text-sm text-red-600">{t('library.error')}</p>}
+            {addError && <p role="alert" className="text-sm text-red-600">{t('library.error')}</p>}
             <button
               type="button"
               onClick={handleAdd}

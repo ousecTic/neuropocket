@@ -10,7 +10,8 @@
     "tabModel": "3. Modèle"
   },
   "header": {
-    "logoAlt": "NeuroPocket"
+    "logoAlt": "NeuroPocket",
+    "moreActions": "Plus d’actions"
   },
   "languageSwitcher": {
     "label": "Changer de langue"
@@ -82,7 +83,10 @@
     "deleteImage": "Supprimer l'image",
     "deletePhoto": "Supprimer la photo",
     "invalidFile": "« {{name}} » n'est pas un fichier image valide. Importez uniquement des fichiers PNG ou JPG.",
-    "errorProcessingFile": "Erreur lors du traitement du fichier {{name}}"
+    "errorProcessingFile": "Erreur lors du traitement du fichier {{name}}",
+    "picture": "{{group}}, image {{n}}",
+    "pictureN": "Image {{n}}",
+    "deletePicture": "Supprimer {{picture}}"
   },
   "training": {
     "loading": "Chargement...",
@@ -119,7 +123,8 @@
     "notExpected": "Ce ne sont pas les résultats attendus ? Essayez de sélectionner d'autres images d'entraînement pour améliorer votre modèle.",
     "goBackToData": "Revenir aux données",
     "modalTitle": "Prendre une photo",
-    "capturePhoto": "Capturer la photo"
+    "capturePhoto": "Capturer la photo",
+    "announce": "Prédiction : {{group}}, sûr à {{percent}} %"
   },
   "statusBanner": {
     "need2GroupsTitle": "Ajoutez au moins 2 groupes",
@@ -204,7 +209,24 @@
     "errorTrainingFailed": "L'entraînement a échoué. Réessayez avec d'autres images.",
     "errorTrainingGeneric": "Une erreur s'est produite pendant l'entraînement. Réessayez avec d'autres images.",
     "errorTrainFirst": "Entraînez d'abord le modèle avant de le tester.",
-    "errorTesting": "Une erreur s'est produite pendant le test. Veuillez réessayer."
+    "errorTesting": "Une erreur s'est produite pendant le test. Veuillez réessayer.",
+    "picture": "{{animal}}, {{place}}",
+    "animals": {
+      "blackBear": "Ours noir",
+      "whiteBear": "Ours blanc ou crème",
+      "blackDog": "Chien noir",
+      "whiteDog": "Chien blanc ou crème"
+    },
+    "places": {
+      "grass": "sur l’herbe",
+      "rocks": "sur des rochers",
+      "ground": "sur la terre nue",
+      "path": "sur un chemin",
+      "snow": "sur la neige",
+      "water": "près de l’eau",
+      "plants": "parmi les plantes"
+    },
+    "resultLine": "{{picture}} : le modèle dit {{predicted}}, {{verdict}}"
   },
   "challengeIntro": {
     "title": "Bienvenue dans le défi des biais de l'IA !",
@@ -240,6 +262,7 @@
     "loading": "Chargement des exemples...",
     "error": "Impossible de charger les images d'exemple.",
     "pickExample": "Choisir un exemple",
-    "tapToTest": "Touchez une image pour tester votre IA."
+    "tapToTest": "Touchez une image pour tester votre IA.",
+    "pictureOf": "{{group}}, image {{n}} sur {{total}}"
   }
 }

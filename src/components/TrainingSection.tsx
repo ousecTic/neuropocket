@@ -12,6 +12,8 @@ interface TrainingSectionProps {
   onTrainingComplete?: () => void;
 }
 
+import { announce } from '../announce';
+
 export function TrainingSection({ project, onTrainingComplete }: TrainingSectionProps) {
   const { t } = useTranslation();
   const {
@@ -47,6 +49,14 @@ export function TrainingSection({ project, onTrainingComplete }: TrainingSection
     loadModel();
   }, [loadModel]);
 
+  // Tell screen-reader users how training is going, every 10 rounds of 50.
+  const epoch = trainingProgress && currentProjectId === project.id ? trainingProgress.epoch : null;
+  useEffect(() => {
+    if (epoch === null || !isTraining) return;
+    const round = epoch + 1;
+    if (round === 1 || round % 10 === 0) announce(t('training.roundOf', { current: round, total: 50 }));
+  }, [epoch, isTraining, t]);
+
   // Reset training state if switching projects
   useEffect(() => {
     if (currentProjectId && currentProjectId !== project.id) {
@@ -70,10 +80,12 @@ export function TrainingSection({ project, onTrainingComplete }: TrainingSection
       images: c.images.map(img => img.dataUrl)
     }));
 
+    announce(t('training.trainingInProgress'));
     const success = await trainModel(project.id, trainingClasses);
     if (!success) {
       setError(t('training.trainingFailed'));
     } else {
+      announce(`${t('training.successTitle')} ${t('training.successBody')}`);
       // Navigate to Model tab after successful training
       if (onTrainingComplete) {
         onTrainingComplete();
@@ -119,7 +131,7 @@ export function TrainingSection({ project, onTrainingComplete }: TrainingSection
     return (
       <div className="bg-white rounded-lg shadow-sm p-8">
         <div className="max-w-md mx-auto text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <div className="motion-safe:animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
           <p className="text-gray-600">{t('training.loading')}</p>
         </div>
       </div>
@@ -162,7 +174,7 @@ export function TrainingSection({ project, onTrainingComplete }: TrainingSection
               className={`w-full border-2 border-primary text-primary px-6 py-3 rounded-lg transition-colors ${
                 canTrain 
                   ? 'hover:bg-primary/10' 
-                  : 'opacity-50 cursor-not-allowed border-gray-300 text-gray-400'
+                  : 'opacity-50 cursor-not-allowed border-gray-300 text-gray-500'
               }`}
             >
               {t('training.retrainModel')}

@@ -69,6 +69,9 @@ export function ProjectCard({ project }: ProjectCardProps) {
                   }
                 }}
                 onKeyPress={handleKeyPress}
+                aria-label={t('projectCard.rename')}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? `rename-error-${project.id}` : undefined}
                 className={`w-full px-2 py-1 border rounded ${
                   error ? 'border-red-500' : ''
                 }`}
@@ -79,7 +82,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
                 {newName.length}/{MAX_PROJECT_NAME_LENGTH}
               </div>
               {error && (
-                <p className="text-red-500 text-sm mt-1">{error}</p>
+                <p id={`rename-error-${project.id}`} role="alert" className="text-red-600 text-sm mt-1">{error}</p>
               )}
             </div>
             <div className="flex justify-end gap-2 mt-2">
@@ -126,15 +129,17 @@ export function ProjectCard({ project }: ProjectCardProps) {
               onClick={() => setIsRenaming(true)}
               className="w-10 h-10 flex items-center justify-center rounded-full bg-primary/20 text-primary hover:bg-primary/30 focus:outline-none focus:ring-2 focus:ring-primary/40"
               title={t('projectCard.rename')}
+              aria-label={`${t('projectCard.rename')}: ${project.name}`}
             >
-              <Pencil size={20} />
+              <Pencil size={20} aria-hidden="true" />
             </button>
             <button
               onClick={() => setShowDeleteConfirm(true)}
               className="w-10 h-10 flex items-center justify-center rounded-full bg-red-100 text-red-600 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-red-400"
               title={t('projectCard.delete')}
+              aria-label={`${t('projectCard.delete')}: ${project.name}`}
             >
-              <Trash2 size={20} />
+              <Trash2 size={20} aria-hidden="true" />
             </button>
           </div>
         </>

@@ -10,7 +10,8 @@
     "tabModel": "3. Modelo"
   },
   "header": {
-    "logoAlt": "NeuroPocket"
+    "logoAlt": "NeuroPocket",
+    "moreActions": "Más acciones"
   },
   "languageSwitcher": {
     "label": "Cambiar idioma"
@@ -82,7 +83,10 @@
     "deleteImage": "Eliminar imagen",
     "deletePhoto": "Eliminar foto",
     "invalidFile": "\"{{name}}\" no es un archivo de imagen válido. Sube solo archivos PNG o JPG.",
-    "errorProcessingFile": "Error al procesar el archivo {{name}}"
+    "errorProcessingFile": "Error al procesar el archivo {{name}}",
+    "picture": "{{group}}, imagen {{n}}",
+    "pictureN": "Imagen {{n}}",
+    "deletePicture": "Eliminar {{picture}}"
   },
   "training": {
     "loading": "Cargando...",
@@ -119,7 +123,8 @@
     "notExpected": "¿No son los resultados que esperabas? Prueba a seleccionar imágenes de entrenamiento diferentes para mejorar tu modelo.",
     "goBackToData": "Volver a los datos",
     "modalTitle": "Tomar foto",
-    "capturePhoto": "Capturar foto"
+    "capturePhoto": "Capturar foto",
+    "announce": "Predicción: {{group}}, con un {{percent}} por ciento de seguridad"
   },
   "statusBanner": {
     "need2GroupsTitle": "Añade al menos 2 grupos",
@@ -204,7 +209,24 @@
     "errorTrainingFailed": "El entrenamiento falló. Inténtalo de nuevo con imágenes diferentes.",
     "errorTrainingGeneric": "Ocurrió un error durante el entrenamiento. Inténtalo de nuevo con imágenes diferentes.",
     "errorTrainFirst": "Primero entrena el modelo antes de probarlo.",
-    "errorTesting": "Ocurrió un error durante la prueba. Inténtalo de nuevo."
+    "errorTesting": "Ocurrió un error durante la prueba. Inténtalo de nuevo.",
+    "picture": "{{animal}}, {{place}}",
+    "animals": {
+      "blackBear": "Oso negro",
+      "whiteBear": "Oso blanco o crema",
+      "blackDog": "Perro negro",
+      "whiteDog": "Perro blanco o crema"
+    },
+    "places": {
+      "grass": "sobre la hierba",
+      "rocks": "sobre rocas",
+      "ground": "sobre tierra",
+      "path": "en un camino",
+      "snow": "sobre la nieve",
+      "water": "junto al agua",
+      "plants": "entre plantas"
+    },
+    "resultLine": "{{picture}}: el modelo dice {{predicted}}, {{verdict}}"
   },
   "challengeIntro": {
     "title": "¡Bienvenido al reto de sesgo de la IA!",
@@ -240,6 +262,7 @@
     "loading": "Cargando ejemplos...",
     "error": "No se pudieron cargar las imágenes de ejemplo.",
     "pickExample": "Elegir ejemplo",
-    "tapToTest": "Toca una imagen para probar tu IA."
+    "tapToTest": "Toca una imagen para probar tu IA.",
+    "pictureOf": "{{group}}, imagen {{n}} de {{total}}"
   }
 }

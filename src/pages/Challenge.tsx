@@ -6,6 +6,10 @@ import Network from 'lucide-react/dist/esm/icons/network';
 import { TRAINING_EPOCHS } from '../constants';
 import CheckCircle2 from 'lucide-react/dist/esm/icons/check-circle-2';
 import { TrainingStatusBanner } from '../components/TrainingStatusBanner';
+import { StepTab } from '../components/StepTab';
+import { ChallengeTile } from '../components/ChallengeTile';
+import { describeChallengePicture } from '../library/challengePictures';
+import { announce } from '../announce';
 import { useTranslation, Trans } from 'react-i18next';
 import { getEmbeddedChallengeImages } from '../offline/embeddedAssets';
 
@@ -53,6 +57,14 @@ export function Challenge() {
   const [showIntro, setShowIntro] = useState(true);
   const [validationImages, setValidationImages] = useState<{ name: string; src: string }[]>([]);
   const [activeSection, setActiveSection] = useState<'data' | 'training' | 'testing'>('data');
+
+  // Tell screen-reader users how training is going, every 10 rounds of 50.
+  const epoch = trainingProgress && currentProjectId === challengeProjectId ? trainingProgress.epoch : null;
+  useEffect(() => {
+    if (epoch === null || !isTraining) return;
+    const round = epoch + 1;
+    if (round === 1 || round % 10 === 0) announce(t('challenge.roundOf', { current: round, total: 50 }));
+  }, [epoch, isTraining, t]);
 
   useEffect(() => {
     const initModel = async () => {
@@ -208,9 +220,11 @@ export function Challenge() {
     console.log('Training with classes:', classes);
 
     try {
+      announce(t('challenge.training'));
       const success = await trainModel(challengeProjectId, classes);
 
       if (success) {
+        announce(t('challenge.successTitle'));
         // Get final training progress from store
         const finalProgress = useMLStore.getState().trainingProgress;
         if (finalProgress) {
@@ -246,6 +260,7 @@ export function Challenge() {
     setTestResults([]);
     setError(null);
 
+    const lines: string[] = [];
     try {
       // Test each validation image
       for (const image of validationImages) {
@@ -266,7 +281,14 @@ export function Challenge() {
           predicted: prediction.className,
           confidence: prediction.probability
         }]);
+        lines.push(t('challenge.resultLine', {
+          picture: describeChallengePicture(t, image.name),
+          predicted: labelFor(prediction.className),
+          verdict: prediction.className === expected ? t('challenge.correct') : t('challenge.wrong'),
+        }));
       }
+      // Read the results out for screen-reader users, one picture after another.
+      announce(lines.join('. '));
     } catch (err) {
       console.error('Testing error:', err);
       setError(t('challenge.errorTesting'));
@@ -287,7 +309,7 @@ export function Challenge() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="relative">
-            <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-primary mx-auto"></div>
+            <div className="motion-safe:animate-spin rounded-full h-16 w-16 border-b-4 border-primary mx-auto"></div>
             <Network className="w-8 h-8 text-primary absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
           </div>
           <p className="mt-6 text-xl font-medium text-gray-700">{t('challenge.loadingTitle')}</p>
@@ -315,43 +337,26 @@ export function Challenge() {
           {/* Section Tabs */}
           <div className="bg-white shadow-sm sticky top-0 z-30 border-b">
             <div className="max-w-6xl mx-auto px-4 sm:px-6">
-              <nav className="flex gap-8">
-                <button
+              <nav className="flex gap-1 sm:gap-8 overflow-x-auto">
+                <StepTab
+                  label={t('common.tabData')}
+                  active={activeSection === 'data'}
                   onClick={() => setActiveSection('data')}
-                  className={`px-4 py-4 font-medium border-b-2 transition-colors ${
-                    activeSection === 'data'
-                      ? 'border-primary text-primary'
-                      : 'border-transparent text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  {t('common.tabData')}
-                </button>
-                <button
+                />
+                <StepTab
+                  label={t('common.tabTraining')}
+                  active={activeSection === 'training'}
+                  locked={!isDataComplete}
+                  lockedHint={t('challenge.needOneEach')}
                   onClick={() => setActiveSection('training')}
-                  disabled={!isDataComplete}
-                  className={`px-4 py-4 font-medium border-b-2 transition-colors ${
-                    activeSection === 'training'
-                      ? 'border-primary text-primary'
-                      : !isDataComplete
-                        ? 'border-transparent text-gray-300 cursor-not-allowed'
-                        : 'border-transparent text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  {t('common.tabTraining')}
-                </button>
-                <button
+                />
+                <StepTab
+                  label={t('common.tabModel')}
+                  active={activeSection === 'testing'}
+                  locked={!isTrainingComplete}
+                  lockedHint={t('challenge.trainFirst')}
                   onClick={() => setActiveSection('testing')}
-                  disabled={!isTrainingComplete}
-                  className={`px-4 py-4 font-medium border-b-2 transition-colors ${
-                    activeSection === 'testing'
-                      ? 'border-primary text-primary'
-                      : !isTrainingComplete
-                        ? 'border-transparent text-gray-300 cursor-not-allowed'
-                        : 'border-transparent text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  {t('common.tabModel')}
-                </button>
+                />
               </nav>
             </div>
           </div>
@@ -359,7 +364,7 @@ export function Challenge() {
           {/* Content */}
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
             {error && (
-              <div className="p-4 bg-red-50 text-red-700 rounded-lg mb-6">
+              <div role="alert" className="p-4 bg-red-50 text-red-700 rounded-lg mb-6">
                 {error}
               </div>
             )}
@@ -405,30 +410,13 @@ export function Challenge() {
                         {images
                           .filter(img => img.type === classTypes.class1)
                           .map(image => (
-                            <div
+                            <ChallengeTile
                               key={image.id}
-                              className={`relative aspect-square rounded-lg overflow-hidden cursor-pointer border-2 transition-all hover:scale-105 ${
-                                selectedClass1.includes(image.id)
-                                  ? 'border-primary-light shadow-lg'
-                                  : 'border-transparent hover:border-gray-300'
-                              }`}
-                              onClick={() => handleImageSelect(image)}
-                            >
-                              <img
-                                src={image.src}
-                                alt={t('challenge.bears')}
-                                className="w-full h-full object-cover"
-                              />
-                              {selectedClass1.includes(image.id) && (
-                                <div className="absolute inset-0 bg-primary-light bg-opacity-10">
-                                  <div className="absolute top-1 end-1 bg-primary-light rounded-full p-1">
-                                    <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                    </svg>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
+                              src={image.src}
+                              description={describeChallengePicture(t, image.id)}
+                              selected={selectedClass1.includes(image.id)}
+                              onToggle={() => handleImageSelect(image)}
+                            />
                           ))}
                       </div>
                     </div>
@@ -453,30 +441,13 @@ export function Challenge() {
                         {images
                           .filter(img => img.type === classTypes.class2)
                           .map(image => (
-                            <div
+                            <ChallengeTile
                               key={image.id}
-                              className={`relative aspect-square rounded-lg overflow-hidden cursor-pointer border-2 transition-all hover:scale-105 ${
-                                selectedClass2.includes(image.id)
-                                  ? 'border-primary-light shadow-lg'
-                                  : 'border-transparent hover:border-gray-300'
-                              }`}
-                              onClick={() => handleImageSelect(image)}
-                            >
-                              <img
-                                src={image.src}
-                                alt={t('challenge.dogs')}
-                                className="w-full h-full object-cover"
-                              />
-                              {selectedClass2.includes(image.id) && (
-                                <div className="absolute inset-0 bg-primary-light bg-opacity-10">
-                                  <div className="absolute top-1 end-1 bg-primary-light rounded-full p-1">
-                                    <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                    </svg>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
+                              src={image.src}
+                              description={describeChallengePicture(t, image.id)}
+                              selected={selectedClass2.includes(image.id)}
+                              onToggle={() => handleImageSelect(image)}
+                            />
                           ))}
                       </div>
                     </div>
@@ -523,7 +494,7 @@ export function Challenge() {
                 {!mobilenet ? (
                   <div className="bg-white rounded-lg shadow-sm p-8">
                     <div className="max-w-md mx-auto text-center">
-                      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+                      <div className="motion-safe:animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
                       <p className="text-gray-600">{t('challenge.loading')}</p>
                     </div>
                   </div>
@@ -575,7 +546,7 @@ export function Challenge() {
                           className={`w-full border-2 border-primary text-primary px-6 py-3 rounded-lg transition-colors ${
                             selectedClass1.length > 0 && selectedClass2.length > 0
                               ? 'hover:bg-primary/10' 
-                              : 'opacity-50 cursor-not-allowed border-gray-300 text-gray-400'
+                              : 'opacity-50 cursor-not-allowed border-gray-300 text-gray-500'
                           }`}
                         >
                           {t('challenge.retrainModel')}
@@ -699,7 +670,7 @@ export function Challenge() {
                                   <div>
                                     <img 
                                       src={validationImages.find(img => img.name === result.imageName)?.src} 
-                                      alt={result.imageName}
+                                      alt={describeChallengePicture(t, result.imageName)}
                                       className="w-16 h-16 object-cover rounded"
                                     />
                                   </div>
@@ -774,7 +745,7 @@ export function Challenge() {
                               <div className="flex gap-4 mb-3">
                                 <img 
                                   src={validationImages.find(img => img.name === result.imageName)?.src} 
-                                  alt={result.imageName}
+                                  alt={describeChallengePicture(t, result.imageName)}
                                   className="w-20 h-20 object-cover rounded"
                                 />
                                 <div className="flex-1 space-y-2">
@@ -841,7 +812,7 @@ export function Challenge() {
                               </p>
                               <button
                                 onClick={() => setActiveSection('data')}
-                                className="w-full bg-primary-light text-white px-6 py-3 rounded-lg transition-colors hover:bg-primary font-medium"
+                                className="w-full bg-primary text-white px-6 py-3 rounded-lg transition-colors hover:bg-primary-dark font-medium"
                               >
                                 <span className="inline-block rtl:rotate-180">←</span>{' '}
                                 {t('challenge.goBackToData')}

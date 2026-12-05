@@ -44,7 +44,7 @@ export function OfflineIndicator() {
         </div>
         <button
           onClick={() => setDismissed(true)}
-          className="text-gray-400 hover:text-gray-600 p-1 -mt-1 -me-1"
+          className="text-gray-500 hover:text-gray-600 p-1 -mt-1 -me-1"
           aria-label={t('offline.dismiss')}
         >
           <X size={16} />

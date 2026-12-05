@@ -1,5 +1,5 @@
-import React from 'react';
 import AlertTriangle from 'lucide-react/dist/esm/icons/alert-triangle';
+import { useDialog } from '../hooks/useDialog';
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -12,6 +12,8 @@ interface ConfirmDialogProps {
   variant?: 'danger' | 'warning' | 'info';
 }
 
+// Asks before something that can't be undone, such as deleting a project. Focus starts
+// on Cancel, so a stray Enter or tap never deletes anything; Esc cancels too.
 export function ConfirmDialog({
   isOpen,
   title,
@@ -22,6 +24,7 @@ export function ConfirmDialog({
   onCancel,
   variant = 'danger'
 }: ConfirmDialogProps) {
+  const { dialogProps, titleId } = useDialog(isOpen, onCancel);
   if (!isOpen) return null;
 
   const variantStyles = {
@@ -43,42 +46,33 @@ export function ConfirmDialog({
   };
 
   const styles = variantStyles[variant];
-
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      onConfirm();
-    } else if (e.key === 'Escape') {
-      onCancel();
-    }
-  };
+  const messageId = `${titleId}-message`;
 
   return (
-    <div 
-      className="fixed inset-0 bg-black bg-opacity-50 z-50"
-      onClick={onCancel}
-      onKeyDown={handleKeyPress}
-      tabIndex={-1}
-    >
-      <div 
+    <div className="fixed inset-0 bg-black bg-opacity-50 z-50" onClick={onCancel}>
+      <div
+        {...dialogProps}
+        aria-describedby={messageId}
         className="bg-white rounded-lg p-6 w-full max-w-md shadow-xl fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start gap-4">
-          <div className={`flex-shrink-0 w-12 h-12 rounded-full ${styles.iconBg} flex items-center justify-center`}>
+          <div className={`flex-shrink-0 w-12 h-12 rounded-full ${styles.iconBg} flex items-center justify-center`} aria-hidden="true">
             <AlertTriangle size={24} className={styles.icon} />
           </div>
           <div className="flex-1">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <h2 id={titleId} className="text-lg font-semibold text-gray-900 mb-2">
               {title}
-            </h3>
-            <p className="text-gray-600 mb-6">
+            </h2>
+            <p id={messageId} className="text-gray-600 mb-6">
               {message}
             </p>
             <div className="flex justify-end gap-3">
               <button
                 type="button"
                 onClick={onCancel}
-                className="px-4 py-2 text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                className="px-4 py-2 text-gray-700 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                autoFocus
               >
                 {cancelText}
               </button>
@@ -86,7 +80,6 @@ export function ConfirmDialog({
                 type="button"
                 onClick={onConfirm}
                 className={`px-4 py-2 rounded-lg transition-colors ${styles.confirmButton}`}
-                autoFocus
               >
                 {confirmText}
               </button>

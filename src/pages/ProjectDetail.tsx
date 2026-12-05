@@ -9,6 +9,8 @@ import { TrainingSection } from '../components/TrainingSection';
 import { PreviewSection } from '../components/PreviewSection';
 import { ProjectHeader } from '../components/ProjectHeader';
 import { TrainingStatusBanner } from '../components/TrainingStatusBanner';
+import { StepTab } from '../components/StepTab';
+import { useDialog } from '../hooks/useDialog';
 import { MAX_CLASS_NAME_LENGTH } from '../constants';
 import { useTranslation } from 'react-i18next';
 
@@ -29,6 +31,16 @@ export function ProjectDetail() {
                    project.classes.every(c => c.images.length > 0)) : false;
   // Model tab requires: trained AND current data still meets requirements
   const canTest = project ? (isTrained && currentProjectId === project.id && canTrain) : false;
+  // What to do before the Training step opens, for its lock.
+  const trainHint = project && project.classes.length < 2 ? t('training.need2Groups') : t('training.needImagesAll');
+
+  const cancelAddClass = () => {
+    setIsAddingClass(false);
+    setNewClassName('');
+    setClassError(null);
+  };
+  const { dialogProps: addDialogProps, titleId: addTitleId } = useDialog(isAddingClass, cancelAddClass);
+  const addErrorId = `${addTitleId}-error`;
 
   useEffect(() => {
     loadProjects();
@@ -70,7 +82,7 @@ export function ProjectDetail() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+          <div className="motion-safe:animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
           <p className="mt-4 text-gray-600">{t('projectDetail.loading')}</p>
         </div>
       </div>
@@ -100,43 +112,26 @@ export function ProjectDetail() {
       {/* Section Tabs */}
       <div className="bg-white shadow-sm sticky top-0 z-30 border-b">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <nav className="flex gap-8">
-            <button
+          <nav className="flex flex-wrap gap-x-1 sm:gap-x-8">
+            <StepTab
+              label={t('common.tabData')}
+              active={activeSection === 'classes'}
               onClick={() => setActiveSection('classes')}
-              className={`px-4 py-4 font-medium border-b-2 transition-colors ${
-                activeSection === 'classes'
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              {t('common.tabData')}
-            </button>
-            <button
+            />
+            <StepTab
+              label={t('common.tabTraining')}
+              active={activeSection === 'training'}
+              locked={!canTrain}
+              lockedHint={trainHint}
               onClick={() => canTrain && setActiveSection('training')}
-              disabled={!canTrain}
-              className={`px-4 py-4 font-medium border-b-2 transition-colors ${
-                activeSection === 'training'
-                  ? 'border-primary text-primary'
-                  : !canTrain
-                    ? 'border-transparent text-gray-300 cursor-not-allowed'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              {t('common.tabTraining')}
-            </button>
-            <button
+            />
+            <StepTab
+              label={t('common.tabModel')}
+              active={activeSection === 'preview'}
+              locked={!canTest}
+              lockedHint={canTrain ? t('statusBanner.trainFirstTitle') : trainHint}
               onClick={() => canTest && setActiveSection('preview')}
-              disabled={!canTest}
-              className={`px-4 py-4 font-medium border-b-2 transition-colors ${
-                activeSection === 'preview'
-                  ? 'border-primary text-primary'
-                  : !canTest
-                    ? 'border-transparent text-gray-300 cursor-not-allowed'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              {t('common.tabModel')}
-            </button>
+            />
           </nav>
         </div>
       </div>
@@ -197,7 +192,7 @@ export function ProjectDetail() {
                     <div className="text-center">
                       <button
                         onClick={() => setActiveSection('training')}
-                        className="w-full bg-primary-light text-white px-6 py-3 rounded-lg transition-colors hover:bg-primary font-medium"
+                        className="w-full bg-primary text-white px-6 py-3 rounded-lg transition-colors hover:bg-primary-dark font-medium"
                       >
                         {t('projectDetail.continueToTraining')}{' '}
                         <span className="inline-block rtl:rotate-180">→</span>
@@ -233,8 +228,9 @@ export function ProjectDetail() {
           }}
           className="fixed bottom-6 end-6 bg-primary hover:bg-primary-dark text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 z-40 flex items-center gap-2"
           title={t('projectDetail.addGroup')}
+          aria-label={t('projectDetail.addGroup')}
         >
-          <Plus size={24} />
+          <Plus size={24} aria-hidden="true" />
           <span className="hidden sm:inline font-medium">{t('projectDetail.addGroup')}</span>
         </button>
       )}
@@ -242,8 +238,8 @@ export function ProjectDetail() {
       {/* Add Group Dialog */}
       {isAddingClass && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto">
-            <h2 className="text-xl font-semibold mb-4">{t('projectDetail.addNewGroup')}</h2>
+          <div {...addDialogProps} className="bg-white rounded-lg p-6 w-full max-w-md fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto">
+            <h2 id={addTitleId} className="text-xl font-semibold mb-4">{t('projectDetail.addNewGroup')}</h2>
             <form onSubmit={(e) => e.preventDefault()}>
               <div className="mb-4">
                 <input
@@ -258,6 +254,9 @@ export function ProjectDetail() {
                   }}
                   onKeyPress={handleKeyPress}
                   placeholder={t('projectDetail.enterGroupName')}
+                  aria-labelledby={addTitleId}
+                  aria-invalid={classError ? true : undefined}
+                  aria-describedby={classError ? addErrorId : undefined}
                   className={`w-full px-3 py-2 border rounded-lg mb-1 ${
                     classError ? 'border-red-500' : ''
                   }`}
@@ -268,17 +267,13 @@ export function ProjectDetail() {
                   {newClassName.length}/{MAX_CLASS_NAME_LENGTH}
                 </div>
                 {classError && (
-                  <p className="text-red-500 text-sm mt-1">{classError}</p>
+                  <p id={addErrorId} role="alert" className="text-red-600 text-sm mt-1">{classError}</p>
                 )}
               </div>
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    setIsAddingClass(false);
-                    setNewClassName('');
-                    setClassError(null);
-                  }}
+                  onClick={cancelAddClass}
                   className="px-4 py-2 text-gray-600 hover:text-gray-800"
                 >
                   {t('common.cancel')}

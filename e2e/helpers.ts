@@ -53,7 +53,9 @@ export async function predictWithExample(page: Page, libraryClass: string, tile:
   await page.getByText('Pick Example', { exact: true }).click();
   await page.getByPlaceholder('Search, e.g. lion, banana, bus').fill(libraryClass);
   await page.getByRole('button', { name: libraryClass, exact: true }).click();
-  await page.getByRole('button', { name: `${libraryClass} ${tile}`, exact: true }).click();
+  // Library pictures are named for screen readers, e.g. "banana, picture 3 of 30".
+  const escaped = libraryClass.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  await page.getByRole('button', { name: new RegExp(`^${escaped}, picture ${tile} of \\d+$`) }).click();
   if (previous) await expect(preview).not.toHaveAttribute('src', previous);
   const results = page.locator('div.bg-gray-50', { has: page.getByRole('heading', { name: 'Prediction Results' }) });
   await expect(results.getByText(/^\d+(\.\d)?%$/)).toBeVisible();
@@ -66,8 +68,9 @@ export async function predictWithExample(page: Page, libraryClass: string, tile:
 export async function runBiasChallenge(page: Page) {
   await page.getByRole('button', { name: 'Start Challenge' }).click();
   for (let i = 0; i < 4; i++) {
-    await page.getByRole('img', { name: 'Bears', exact: true }).nth(i).click();
-    await page.getByRole('img', { name: 'Dogs', exact: true }).nth(i).click();
+    // Each picture is a button named by what it shows, e.g. "Black bear, on rocks".
+    await page.getByRole('button', { name: /\bbear, /i }).nth(i).click();
+    await page.getByRole('button', { name: /\bdog, /i }).nth(i).click();
   }
   await expect(page.getByText('Selected: 4/10')).toHaveCount(2);
   await page.getByRole('button', { name: 'Continue to Training' }).click();

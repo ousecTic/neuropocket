@@ -23,11 +23,14 @@ function App() {
 
   return (
     <Router>
-      <Routes>
-        <Route path="/" element={<ProjectList />} />
-        <Route path="/project/:id" element={<ProjectDetail />} />
-        <Route path="/challenge" element={<Challenge />} />
-      </Routes>
+      {/* The main area, so screen-reader users can jump straight to it. */}
+      <main>
+        <Routes>
+          <Route path="/" element={<ProjectList />} />
+          <Route path="/project/:id" element={<ProjectDetail />} />
+          <Route path="/challenge" element={<Challenge />} />
+        </Routes>
+      </main>
       <PWAPrompt />
       <OfflineIndicator />
     </Router>

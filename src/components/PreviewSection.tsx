@@ -10,6 +10,7 @@ import { useMLStore } from '../store/useMLStore';
 import { Project } from '../types/project';
 import { useTranslation } from 'react-i18next';
 import { LibraryPicker } from './LibraryPicker';
+import { useDialog } from '../hooks/useDialog';
 
 interface PreviewSectionProps {
   project: Project;
@@ -240,6 +241,8 @@ export function PreviewSection({ project, onGoBackToData }: PreviewSectionProps)
     };
   }, [showCamera]);
 
+  const { dialogProps: cameraDialogProps, titleId: cameraTitleId } = useDialog(showCamera, handleCloseCamera);
+
   // Check if model can be used
   const canUseModel = mobilenet && isProjectTrained && project.classes.length >= 2;
 
@@ -267,6 +270,14 @@ export function PreviewSection({ project, onGoBackToData }: PreviewSectionProps)
         <div className="text-center mb-8">
           <Play size={48} className="mx-auto text-primary mb-4" />
           <h2 className="text-xl font-semibold mb-2">{t('preview.title')}</h2>
+          {/* Read out by screen readers: working on it, then the prediction. */}
+          <p className="sr-only" role="status" aria-live="polite">
+            {isProcessing
+              ? t('preview.processing')
+              : prediction
+                ? t('preview.announce', { group: prediction.className, percent: Math.round(prediction.probability * 100) })
+                : ''}
+          </p>
           <p className="text-gray-600">
             {t('preview.subtitle')}
           </p>
@@ -330,7 +341,7 @@ export function PreviewSection({ project, onGoBackToData }: PreviewSectionProps)
           <div className="flex flex-col justify-center">
             {isProcessing ? (
               <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+                <div className="motion-safe:animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
                 <p className="text-gray-600">{t('preview.processing')}</p>
               </div>
             ) : prediction ? (
@@ -365,19 +376,19 @@ export function PreviewSection({ project, onGoBackToData }: PreviewSectionProps)
               </div>
             ) : (
               <div className="bg-gray-50 rounded-lg p-6 border-2 border-dashed border-gray-200">
-                <h3 className="font-semibold mb-4 text-gray-400">{t('preview.predictionResults')}</h3>
+                <h3 className="font-semibold mb-4 text-gray-500">{t('preview.predictionResults')}</h3>
                 <div className="space-y-4">
                   <div>
-                    <p className="text-gray-400 mb-1">{t('preview.group')}</p>
+                    <p className="text-gray-500 mb-1">{t('preview.group')}</p>
                     <div className="h-7 bg-gray-100 rounded w-32"></div>
                   </div>
                   <div>
-                    <p className="text-gray-400 mb-1">{t('preview.confidence')}</p>
+                    <p className="text-gray-500 mb-1">{t('preview.confidence')}</p>
                     <div className="h-7 bg-gray-100 rounded w-24"></div>
                     <div className="mt-2 h-2 bg-gray-100 rounded"></div>
                   </div>
                 </div>
-                <p className="text-sm text-gray-400 mt-4 text-center">
+                <p className="text-sm text-gray-500 mt-4 text-center">
                   {t('preview.uploadToSee')}
                 </p>
               </div>
@@ -393,7 +404,7 @@ export function PreviewSection({ project, onGoBackToData }: PreviewSectionProps)
             </p>
             <button
               onClick={onGoBackToData}
-              className="w-full bg-primary-light text-white px-6 py-3 rounded-lg transition-colors hover:bg-primary font-medium"
+              className="w-full bg-primary text-white px-6 py-3 rounded-lg transition-colors hover:bg-primary-dark font-medium"
             >
               <span className="inline-block rtl:rotate-180">←</span>{' '}
               {t('preview.goBackToData')}
@@ -413,10 +424,10 @@ export function PreviewSection({ project, onGoBackToData }: PreviewSectionProps)
       {/* Camera Modal */}
       {showCamera && (
         <div className="fixed inset-0 bg-black bg-opacity-90 z-50">
-          <div className="bg-white rounded-lg w-full max-w-2xl fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto flex flex-col">
+          <div {...cameraDialogProps} className="bg-white rounded-lg w-full max-w-2xl fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto flex flex-col">
             {/* Modal Header */}
             <div className="flex-shrink-0 bg-white border-b px-4 py-3 flex items-center justify-between rounded-t-lg">
-              <h3 className="text-lg font-semibold">{t('preview.modalTitle')}</h3>
+              <h3 id={cameraTitleId} className="text-lg font-semibold">{t('preview.modalTitle')}</h3>
               <div className="flex items-center gap-2">
                 {!cameraError && (
                   <button
@@ -424,8 +435,9 @@ export function PreviewSection({ project, onGoBackToData }: PreviewSectionProps)
                     onClick={handleFlipCamera}
                     className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                     title={t('imageUpload.flipCamera')}
+                    aria-label={t('imageUpload.flipCamera')}
                   >
-                    <SwitchCamera size={20} />
+                    <SwitchCamera size={20} aria-hidden="true" />
                   </button>
                 )}
                 <button
@@ -433,8 +445,9 @@ export function PreviewSection({ project, onGoBackToData }: PreviewSectionProps)
                   onClick={handleCloseCamera}
                   className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                   title={t('imageUpload.close')}
+                  aria-label={t('imageUpload.close')}
                 >
-                  <X size={20} />
+                  <X size={20} aria-hidden="true" />
                 </button>
               </div>
             </div>

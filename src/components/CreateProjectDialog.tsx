@@ -3,6 +3,7 @@ import Plus from 'lucide-react/dist/esm/icons/plus';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useProjectStore } from '../store/useProjectStore';
+import { useDialog } from '../hooks/useDialog';
 
 const MAX_PROJECT_NAME_LENGTH = 50;
 
@@ -18,6 +19,14 @@ export function CreateProjectDialog({ variant = 'default', onClose }: CreateProj
   const navigate = useNavigate();
   const { t } = useTranslation();
   const createProject = useProjectStore(state => state.createProject);
+
+  const closeDialog = () => {
+    if (onClose) onClose();
+    else setIsOpen(false);
+    setError(null);
+  };
+  const { dialogProps, titleId } = useDialog(isOpen || !!onClose, closeDialog);
+  const errorId = `${titleId}-error`;
 
   const handleSubmit = async () => {
     if (!projectName.trim()) return;
@@ -42,9 +51,10 @@ export function CreateProjectDialog({ variant = 'default', onClose }: CreateProj
     }
   };
 
-  if (!isOpen && !onClose) {
-    return (
+  // The button stays on the page while its dialog is open, so focus can go back to it.
+  const openButton = onClose ? null : (
       <button
+        type="button"
         onClick={() => {
           setIsOpen(true);
           setError(null);
@@ -58,16 +68,15 @@ export function CreateProjectDialog({ variant = 'default', onClose }: CreateProj
           }
         `}
       >
-        <Plus size={variant === 'full-width' ? 24 : 20} />
+        <Plus size={variant === 'full-width' ? 24 : 20} aria-hidden="true" />
         {t('createProject.button')}
       </button>
-    );
-  }
+  );
 
   const dialog = (
     <div className="fixed inset-0 bg-black bg-opacity-50 z-50">
-      <div className="bg-white rounded-lg p-6 w-full max-w-md fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-semibold mb-4">{t('createProject.dialogTitle')}</h2>
+      <div {...dialogProps} className="bg-white rounded-lg p-6 w-full max-w-md fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-h-[90vh] overflow-y-auto">
+        <h2 id={titleId} className="text-xl font-semibold mb-4">{t('createProject.dialogTitle')}</h2>
         <form onSubmit={(e) => e.preventDefault()}>
           <div className="relative">
             <input
@@ -82,6 +91,9 @@ export function CreateProjectDialog({ variant = 'default', onClose }: CreateProj
               }}
               onKeyPress={handleKeyPress}
               placeholder={t('createProject.placeholder')}
+              aria-labelledby={titleId}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? errorId : undefined}
               className={`w-full px-3 py-2 border rounded-lg mb-1 ${
                 error ? 'border-red-500' : ''
               }`}
@@ -93,19 +105,12 @@ export function CreateProjectDialog({ variant = 'default', onClose }: CreateProj
             </div>
           </div>
           {error && (
-            <p className="text-red-500 text-sm mb-4">{error}</p>
+            <p id={errorId} role="alert" className="text-red-600 text-sm mb-4">{error}</p>
           )}
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              onClick={() => {
-                if (onClose) {
-                  onClose();
-                } else {
-                  setIsOpen(false);
-                }
-                setError(null);
-              }}
+              onClick={closeDialog}
               className="px-4 py-2 text-gray-600 hover:text-gray-800"
             >
               {t('common.cancel')}
@@ -124,5 +129,10 @@ export function CreateProjectDialog({ variant = 'default', onClose }: CreateProj
     </div>
   );
 
-  return onClose ? dialog : isOpen ? dialog : null;
+  return (
+    <>
+      {openButton}
+      {(onClose || isOpen) && dialog}
+    </>
+  );
 }

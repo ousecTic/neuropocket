@@ -10,7 +10,8 @@
     "tabModel": "3. ماڈل"
   },
   "header": {
-    "logoAlt": "NeuroPocket"
+    "logoAlt": "NeuroPocket",
+    "moreActions": "مزید اختیارات"
   },
   "languageSwitcher": {
     "label": "زبان تبدیل کریں"
@@ -82,7 +83,10 @@
     "deleteImage": "تصویر حذف کریں",
     "deletePhoto": "تصویر حذف کریں",
     "invalidFile": "\"{{name}}\" درست تصویری فائل نہیں ہے۔ براہ کرم صرف PNG یا JPG فائلیں اپ لوڈ کریں۔",
-    "errorProcessingFile": "فائل {{name}} پر کارروائی میں خرابی"
+    "errorProcessingFile": "فائل {{name}} پر کارروائی میں خرابی",
+    "picture": "{{group}}، تصویر {{n}}",
+    "pictureN": "تصویر {{n}}",
+    "deletePicture": "{{picture}} حذف کریں"
   },
   "training": {
     "loading": "لوڈ ہو رہا ہے...",
@@ -119,7 +123,8 @@
     "notExpected": "نتائج توقع کے مطابق نہیں؟ اپنے ماڈل کو بہتر بنانے کے لیے مختلف تربیتی تصاویر منتخب کر کے دیکھیں۔",
     "goBackToData": "ڈیٹا پر واپس جائیں",
     "modalTitle": "تصویر لیں",
-    "capturePhoto": "تصویر کھینچیں"
+    "capturePhoto": "تصویر کھینچیں",
+    "announce": "پیش گوئی: {{group}}، {{percent}} فیصد یقین"
   },
   "statusBanner": {
     "need2GroupsTitle": "کم از کم 2 گروپس شامل کریں",
@@ -204,7 +209,24 @@
     "errorTrainingFailed": "تربیت ناکام ہو گئی۔ براہ کرم مختلف تصاویر کے ساتھ دوبارہ کوشش کریں۔",
     "errorTrainingGeneric": "تربیت کے دوران ایک خرابی پیش آئی۔ براہ کرم مختلف تصاویر کے ساتھ دوبارہ کوشش کریں۔",
     "errorTrainFirst": "براہ کرم جانچنے سے پہلے ماڈل کو تربیت دیں۔",
-    "errorTesting": "جانچ کے دوران ایک خرابی پیش آئی۔ براہ کرم دوبارہ کوشش کریں۔"
+    "errorTesting": "جانچ کے دوران ایک خرابی پیش آئی۔ براہ کرم دوبارہ کوشش کریں۔",
+    "picture": "{{animal}}، {{place}}",
+    "animals": {
+      "blackBear": "کالا ریچھ",
+      "whiteBear": "سفید یا کریم رنگ کا ریچھ",
+      "blackDog": "کالا کتا",
+      "whiteDog": "سفید یا کریم رنگ کا کتا"
+    },
+    "places": {
+      "grass": "گھاس پر",
+      "rocks": "چٹانوں پر",
+      "ground": "خالی زمین پر",
+      "path": "راستے پر",
+      "snow": "برف پر",
+      "water": "پانی کے پاس",
+      "plants": "پودوں کے بیچ"
+    },
+    "resultLine": "{{picture}}: ماڈل کہتا ہے {{predicted}}، {{verdict}}"
   },
   "challengeIntro": {
     "title": "مصنوعی ذہانت تعصب چیلنج میں خوش آمدید!",
@@ -240,6 +262,7 @@
     "loading": "مثالیں لوڈ ہو رہی ہیں...",
     "error": "مثالی تصاویر لوڈ نہیں ہو سکیں۔",
     "pickExample": "مثال چنیں",
-    "tapToTest": "اپنی مصنوعی ذہانت آزمانے کے لیے کسی تصویر پر ٹیپ کریں۔"
+    "tapToTest": "اپنی مصنوعی ذہانت آزمانے کے لیے کسی تصویر پر ٹیپ کریں۔",
+    "pictureOf": "{{group}}، {{total}} میں سے تصویر {{n}}"
   }
 }

@@ -266,7 +266,9 @@ async function predictWithExample(page, libraryClass, tile) {
   await page.click('Pick Example');
   await page.fill(SEARCH, libraryClass);
   await page.click(libraryClass);
-  await page.click(`${libraryClass} ${tile}`);
+  // Library pictures are named for screen readers, e.g. "banana, picture 3 of 30".
+  const escaped = libraryClass.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  await page.click(new RegExp(`^${escaped}, picture ${tile} of \\d+$`));
   return page.waitFor(
     `a prediction for ${libraryClass} ${tile}`,
     `var img = document.querySelector('img[alt=Preview]');
@@ -308,8 +310,9 @@ async function biasChallenge(page) {
   await page.goto('#/challenge');
   await page.click('Start Challenge');
   for (let i = 0; i < 4; i++) {
-    await page.click('Bears', { index: i });
-    await page.click('Dogs', { index: i });
+    // Each picture is named by what it shows, e.g. "Black bear, on rocks".
+    await page.click(/\bbear, /, { index: i });
+    await page.click(/\bdog, /, { index: i });
   }
   await page.waitForText('Selected: 4/10', { count: 2 });
   await page.click(/^Continue to Training/);

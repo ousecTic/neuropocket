@@ -43,7 +43,8 @@
         animation: np-spin 0.9s linear infinite;
       }
       @keyframes np-spin { to { transform: rotate(360deg); } }
-      .np-boot__name { font-size: 1.5rem; font-weight: 700; color: #258EC2; }
+      @media (prefers-reduced-motion: reduce) { .np-boot__spinner { animation-duration: 3s; } }
+      .np-boot__name { font-size: 1.5rem; font-weight: 700; color: #1D74A3; }
       .np-boot__msg { font-size: 0.9rem; color: #6b7280; max-width: 320px; line-height: 1.5; }
     </style>
   </head>

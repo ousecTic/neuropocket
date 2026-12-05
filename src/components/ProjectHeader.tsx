@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left';
 import Plus from 'lucide-react/dist/esm/icons/plus';
 import MoreVertical from 'lucide-react/dist/esm/icons/more-vertical';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import logo from '../assets/neuropocket-logo.png';
@@ -27,6 +27,11 @@ export function ProjectHeader({ title, backTo, backToExternal, action, secondary
   const { t } = useTranslation();
   const hasMultipleActions = action && secondaryAction;
 
+  // The tab title is the first thing a screen reader says on a new page.
+  useEffect(() => {
+    document.title = title && title !== 'NeuroPocket' ? `${title} · NeuroPocket` : 'NeuroPocket';
+  }, [title]);
+
   const handleActionClick = (callback: () => void) => {
     setShowMobileMenu(false);
     callback();
@@ -43,21 +48,23 @@ export function ProjectHeader({ title, backTo, backToExternal, action, secondary
                   <a
                     href={backTo}
                     className="me-4 p-2 text-gray-600 hover:text-gray-900 -ms-2"
+                    aria-label={t('library.back')}
                   >
-                    <ArrowLeft size={20} className="rtl:rotate-180" />
+                    <ArrowLeft size={20} className="rtl:rotate-180" aria-hidden="true" />
                   </a>
                 ) : (
                   <Link
                     to={backTo}
                     className="me-4 p-2 text-gray-600 hover:text-gray-900 -ms-2"
+                    aria-label={t('library.back')}
                   >
-                    <ArrowLeft size={20} className="rtl:rotate-180" />
+                    <ArrowLeft size={20} className="rtl:rotate-180" aria-hidden="true" />
                   </Link>
                 )
               )}
               <div className="flex items-center gap-3 min-w-0">
                 <img src={logo} alt={t('header.logoAlt')} className="flex-shrink-0" style={{ height: '32px', width: 'auto' }} />
-                <h1 className="text-xl font-bold text-gray-900 truncate">{title}</h1>
+                <h1 className="text-xl font-bold text-gray-900 min-w-0 break-words">{title}</h1>
               </div>
             </div>
 
@@ -84,7 +91,7 @@ export function ProjectHeader({ title, backTo, backToExternal, action, secondary
                   {secondaryAction && (
                     <button
                       onClick={secondaryAction.onClick}
-                      className="flex items-center gap-2 bg-primary-light text-white px-4 py-2 rounded-lg hover:bg-primary transition-colors text-base whitespace-nowrap"
+                      className="flex items-center gap-2 bg-primary-dark text-white px-4 py-2 rounded-lg hover:bg-primary transition-colors text-base whitespace-nowrap"
                     >
                       {secondaryAction.label}
                     </button>
@@ -98,8 +105,10 @@ export function ProjectHeader({ title, backTo, backToExternal, action, secondary
                   <button
                     onClick={() => setShowMobileMenu(!showMobileMenu)}
                     className="p-2 text-gray-600 hover:text-gray-900"
+                    aria-label={t('header.moreActions')}
+                    aria-expanded={showMobileMenu}
                   >
-                    <MoreVertical size={20} />
+                    <MoreVertical size={20} aria-hidden="true" />
                   </button>
                 </div>
               )}
@@ -136,7 +145,7 @@ export function ProjectHeader({ title, backTo, backToExternal, action, secondary
               {secondaryAction && (
                 <button
                   onClick={() => handleActionClick(secondaryAction.onClick)}
-                  className="flex items-center gap-2 w-full bg-primary-light text-white px-4 py-2 rounded-lg hover:bg-primary transition-colors text-base"
+                  className="flex items-center gap-2 w-full bg-primary-dark text-white px-4 py-2 rounded-lg hover:bg-primary transition-colors text-base"
                 >
                   {secondaryAction.label}
                 </button>
