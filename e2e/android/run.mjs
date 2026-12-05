@@ -22,10 +22,20 @@ const MINUTE = 60 * 1000;
 
 // ---------------------------------------------------------------- adb
 
+// $ANDROID_HOME, else where Android Studio puts the SDK, else the PATH.
 function adbPath() {
-  const home = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
   const exe = process.platform === 'win32' ? 'adb.exe' : 'adb';
-  if (home && fs.existsSync(path.join(home, 'platform-tools', exe))) return path.join(home, 'platform-tools', exe);
+  const homeDir = process.env.HOME || process.env.USERPROFILE || '';
+  const sdks = [
+    process.env.ANDROID_HOME,
+    process.env.ANDROID_SDK_ROOT,
+    process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Android', 'Sdk'),
+    path.join(homeDir, 'Library', 'Android', 'sdk'),
+    path.join(homeDir, 'Android', 'Sdk'),
+  ];
+  for (const sdk of sdks) {
+    if (sdk && fs.existsSync(path.join(sdk, 'platform-tools', exe))) return path.join(sdk, 'platform-tools', exe);
+  }
   return 'adb';
 }
 const ADB = adbPath();
